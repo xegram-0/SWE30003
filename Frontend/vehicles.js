@@ -9,7 +9,8 @@ const badgeClassByStatus = {
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
 const vehicleRows = document.getElementById("vehicleRows");
- 
+
+Store.updateExpiredDrivers();
 /* ---------- Render table ---------- */
  
 function renderVehicleTable(){

@@ -2,7 +2,8 @@
  
 const badgeClassByStatus = {
   Available: "badge-available",
-  Assigned: "badge-assigned"
+  Assigned: "badge-assigned",
+  Unavailable: "badge-expired"
 };
  
 const searchInput = document.getElementById("searchInput");
@@ -14,7 +15,9 @@ function isLicenseExpired(dateString){
   today.setHours(0,0,0,0);
   return new Date(dateString) < today;
 }
- 
+
+Store.updateExpiredDrivers();
+
 /* ---------- Render table ---------- */
  
 function renderDriverTable(){

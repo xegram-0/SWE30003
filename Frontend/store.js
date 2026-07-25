@@ -14,7 +14,8 @@ const SESSION_KEY = "smartfm_session";
 const MAX_LOGIN_ATTEMPTS = 3;
  
 // Starting data so the app is not empty on first run.
-// Do not create driver with expired licences and assigned to vehicle at the same time.Problem: unable to delete the driver or unassigned the said driver
+//REMINDER: Do not create driver with expired licences and assigned to vehicle at the same time.Problem: unable to delete the driver or unassigned the said driver
+//REMINDER: Store use local storage after the the seed data is loaded. TO change seed data you need to clear local storage in browser as well
 function getDefaultData(){
   return {
     staff: [
@@ -245,27 +246,75 @@ const Store = {
   },
  
   // Drivers that are "Assigned" cannot be deleted.
-  deleteDriver(id){
+    deleteDriver(id){
+      const data = loadData();
+      const driver = data.drivers.find(d => d.id === id);
+      if(!driver) return { ok:false };
+      if(driver.status === "Assigned") return { ok:false, reason:"in-use" };
+  
+      data.drivers = data.drivers.filter(d => d.id !== id);
+      saveData(data);
+      return { ok:true };
+    },
+  
+    /* ================= ASSIGNMENT ================= */
+  
+    updateExpiredDrivers() {
     const data = loadData();
-    const driver = data.drivers.find(d => d.id === id);
-    if(!driver) return { ok:false };
-    if(driver.status === "Assigned") return { ok:false, reason:"in-use" };
- 
-    data.drivers = data.drivers.filter(d => d.id !== id);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    data.drivers.forEach(driver => {
+      const expiry = new Date(driver.licenseExpiry);
+
+      if (expiry < today) {
+
+        // If assigned, free the vehicle
+        if (driver.assignedVehicle) {
+          const vehicle = data.vehicles.find(
+            v => v.plate === driver.assignedVehicle
+          );
+
+          if (vehicle) {
+            vehicle.status = "Available";
+            vehicle.assignedDriver = null;
+          }
+        }
+
+        // Make driver unavailable
+        driver.status = "Unavailable";
+        driver.assignedVehicle = null;
+      }
+    });
+
     saveData(data);
-    return { ok:true };
   },
- 
-  /* ================= ASSIGNMENT ================= */
- 
+
+
   assignDriverToVehicle(plate, driverId){
     const data = loadData();
     const vehicle = data.vehicles.find(v => v.plate === plate);
     const driver = data.drivers.find(d => d.id === driverId);
+    const expiredLicense = new Date(driver.licenseExpiry) < new Date();
+
+    
+  
     if(!vehicle || !driver) return { ok:false };
+    if (expiredLicense) return { ok:false, reason:"license-expired" };
     if(vehicle.status === "Maintenance") return { ok:false, reason:"vehicle-unavailable" };
     if(driver.status === "Assigned") return { ok:false, reason:"driver-unavailable" };
  
+    // If this vehicle already has a driver, unassign them first
+    if(vehicle.assignedDriver){
+      const previousDriver = data.drivers.find(d => d.id === vehicle.assignedDriver);
+
+      if(previousDriver){
+        previousDriver.status = "Available";
+        previousDriver.assignedVehicle = null;
+      }
+    }
+
     vehicle.status = "Assigned";
     vehicle.assignedDriver = driver.id;
     driver.status = "Assigned";
