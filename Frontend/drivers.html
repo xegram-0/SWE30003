@@ -4,56 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SmartFM — Driver Management</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div class="app-shell">
-
-  <aside class="sidebar">
-    <div class="brand">Smart<span>FM</span></div>
-    <div class="nav-group-label">Overview</div>
-    <a href="manager.html" class="nav-link"><span class="nav-ico">◆</span> Dashboard</a>
-    <div class="nav-group-label">Fleet Operations</div>
-    <a href="vehicles.html" class="nav-link"><span class="nav-ico">▭</span> Vehicle Management</a>
-    <a href="drivers.html" class="nav-link active"><span class="nav-ico">◎</span> Driver Management</a>
-    <div class="sidebar-foot">
-      <div class="who">
-        <div class="avatar" id="avatarInitial">?</div>
-        <div>
-          <div class="who-name" id="whoName">—</div>
-          <div class="who-role" id="whoRole">—</div>
-        </div>
-      </div>
-      <button class="btn btn-ghost btn-sm" id="logoutBtn" style="width:100%; justify-content:center;">Log out</button>
-    </div>
-  </aside>
-
+ 
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+ 
   <main class="main">
-    <div class="topbar">
+    <div class="page-header">
       <div>
         <h1>Driver Management</h1>
-        <p class="desc">Register drivers, monitor license validity, and track availability across branches.</p>
+        <p>Register drivers and monitor license validity.</p>
       </div>
-      <button class="btn btn-amber" id="addDriverBtn">+ Add driver</button>
+      <button class="btn btn-amber" id="addDriverButton">+ Add driver</button>
     </div>
-    <div class="route-rule"></div>
-
+ 
     <div class="toolbar">
-      <div class="toolbar-left">
-        <div class="search-box">
-          <input type="text" id="searchInput" placeholder="Search by name, license or branch…">
-        </div>
-        <select class="filter" id="statusFilter">
-          <option value="">All statuses</option>
-          <option value="Available">Available</option>
-          <option value="Assigned">Assigned</option>
-        </select>
-      </div>
-      <div class="text-muted small" id="resultCount"></div>
+      <input type="text" id="searchInput" placeholder="Search name, license or branch...">
+      <select id="statusFilter">
+        <option value="">All statuses</option>
+        <option value="Available">Available</option>
+        <option value="Assigned">Assigned</option>
+      </select>
     </div>
-
+ 
     <div class="card">
       <table>
         <thead>
@@ -64,85 +39,85 @@
         </thead>
         <tbody id="driverRows"></tbody>
       </table>
-      <div class="empty-state" id="emptyState" style="display:none;">
-        <div class="glyph">◎</div>
-        <h3>No drivers found</h3>
-        <p>Try a different search, or register the driver you're looking for.</p>
-      </div>
     </div>
   </main>
 </div>
-
-<!-- Add / Edit Driver Modal -->
-<div class="modal-backdrop" id="driverModalBackdrop">
+ 
+<!-- Add / Edit driver modal -->
+<div class="modal-overlay" id="driverModal">
   <div class="modal">
-    <div class="modal-head">
+    <div class="modal-header">
       <h3 id="driverModalTitle">Add driver</h3>
-      <button class="modal-close" id="closeDriverModal">✕</button>
+      <button class="modal-close" id="closeDriverModal">&times;</button>
     </div>
     <form id="driverForm" novalidate>
       <div class="modal-body">
-        <input type="hidden" id="editDriverId">
-
-        <div class="field" id="f_name">
-          <label for="d_name">Full name</label>
-          <input type="text" id="d_name" placeholder="e.g. Pham Van Hung">
-          <div class="err">Name is required.</div>
+        <input type="hidden" id="editingDriverId">
+ 
+        <div class="field" id="field_name">
+          <label for="name">Full name</label>
+          <input type="text" id="name" placeholder="e.g. Pham Van Hung">
+          <div class="error-text">Name is required.</div>
         </div>
-
-        <div class="field" id="f_phone">
-          <label for="d_phone">Phone number</label>
-          <input type="text" id="d_phone" placeholder="e.g. 0938 112 004">
-          <div class="err">Enter a valid phone number.</div>
+ 
+        <div class="field" id="field_phone">
+          <label for="phone">Phone number</label>
+          <input type="text" id="phone" placeholder="e.g. 0938 112 004">
+          <div class="error-text">Enter a valid phone number.</div>
         </div>
-
+ 
         <div class="field-row">
-          <div class="field" id="f_license">
-            <label for="d_license">Driver license number</label>
-            <input type="text" id="d_license" placeholder="e.g. B2-778214">
-            <div class="err">Enter a valid, unique license number.</div>
+          <div class="field" id="field_license">
+            <label for="licenseNumber">Driver license number</label>
+            <input type="text" id="licenseNumber" placeholder="e.g. B2-778214">
+            <div class="error-text">Enter a valid, unused license number.</div>
           </div>
-          <div class="field" id="f_expiry">
-            <label for="d_expiry">License expiry date</label>
-            <input type="date" id="d_expiry">
-            <div class="err">License must not be expired.</div>
+          <div class="field" id="field_expiry">
+            <label for="licenseExpiry">License expiry date</label>
+            <input type="date" id="licenseExpiry">
+            <div class="error-text">License must not be expired.</div>
           </div>
         </div>
-
-        <div class="field" id="f_dbranch">
-          <label for="d_branch">Branch</label>
-          <select id="d_branch">
-            <option value="">Select branch…</option>
+ 
+        <div class="field" id="field_branch">
+          <label for="branch">Branch</label>
+          <select id="branch">
+            <option value="">Select branch...</option>
             <option>Bien Hoa Branch</option>
             <option>District 7 Branch</option>
           </select>
-          <div class="err">Branch is required.</div>
+          <div class="error-text">Branch is required.</div>
         </div>
-        <p class="text-muted small mt-0">New drivers start as <strong>Available</strong>. Assign them to a vehicle from the Vehicle Management page.</p>
+        <p class="small text-muted mt-0">New drivers start as Available. Assign them from the Vehicle Management page.</p>
       </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" id="cancelDriverModal">Cancel</button>
-        <button type="submit" class="btn btn-primary" style="width:auto;">Save driver</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancelDriverModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save driver</button>
       </div>
     </form>
   </div>
 </div>
-
-<!-- Delete confirm -->
-<div class="modal-backdrop" id="deleteModalBackdrop">
+ 
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="deleteModal">
   <div class="modal" style="max-width:380px;">
-    <div class="modal-head"><h3>Remove driver?</h3><button class="modal-close" id="closeDeleteModal">✕</button></div>
-    <div class="modal-body"><p id="deleteMessage" class="mt-0"></p></div>
-    <div class="modal-foot">
-      <button type="button" class="btn btn-ghost" id="cancelDelete">Cancel</button>
-      <button type="button" class="btn btn-danger" id="confirmDelete">Remove driver</button>
+    <div class="modal-header">
+      <h3>Remove driver?</h3>
+      <button class="modal-close" id="closeDeleteModal">&times;</button>
+    </div>
+    <div class="modal-body"><p class="mt-0" id="deleteMessage"></p></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="cancelDeleteButton">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmDeleteButton">Remove</button>
     </div>
   </div>
 </div>
-
+ 
 <div class="toast" id="toast"></div>
-
+ 
 <script src="store.js"></script>
+<script>window.currentPage = "drivers";</script>
+<script src="sidebar.js"></script>
 <script src="drivers.js"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ const SESSION_KEY = "smartfm_session";
 const MAX_LOGIN_ATTEMPTS = 3;
  
 // Starting data so the app is not empty on first run.
+// Do not create driver with expired licences and assigned to vehicle at the same time.Problem: unable to delete the driver or unassigned the said driver
 function getDefaultData(){
   return {
     staff: [
@@ -44,8 +45,8 @@ function getDefaultData(){
         licenseNumber: "B2-778214",
         licenseExpiry: "2027-08-01",
         branch: "Bien Hoa Branch",
-        status: "Available",
-        assignedVehicle: null
+        status: "Assigned",
+        assignedVehicle: "51C-889.21"
       },
       {
         id: "DR-2002",
@@ -54,8 +55,8 @@ function getDefaultData(){
         licenseNumber: "C-556231",
         licenseExpiry: "2026-01-15",
         branch: "District 7 Branch",
-        status: "Assigned",
-        assignedVehicle: "51C-889.21"
+        status: "Available",
+        assignedVehicle: null
       }
     ],
     vehicles: [
@@ -66,7 +67,7 @@ function getDefaultData(){
         capacityTon: 5,
         branch: "District 7 Branch",
         status: "Assigned",
-        assignedDriver: "DR-2002"
+        assignedDriver: "DR-2001"
       },
       {
         plate: "60A-102.55",
