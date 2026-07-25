@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Vehicle Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+ 
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Vehicle Management</h1>
+        <p>Add, edit, remove and assign fleet vehicles.</p>
+      </div>
+      <button class="btn btn-amber" id="addVehicleButton">+ Add vehicle</button>
+    </div>
+ 
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search plate, type or branch...">
+      <select id="statusFilter">
+        <option value="">All statuses</option>
+        <option value="Available">Available</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Maintenance">Maintenance</option>
+      </select>
+    </div>
+ 
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Plate</th><th>Type</th><th>Manufacturer</th><th>Capacity</th>
+            <th>Branch</th><th>Status</th><th>Driver</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="vehicleRows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+ 
+<!-- Add / Edit vehicle modal -->
+<div class="modal-overlay" id="vehicleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="vehicleModalTitle">Add vehicle</h3>
+      <button class="modal-close" id="closeVehicleModal">&times;</button>
+    </div>
+    <form id="vehicleForm" novalidate>
+      <div class="modal-body">
+        <input type="hidden" id="editingPlate">
+ 
+        <div class="field" id="field_plate">
+          <label for="plate">License plate</label>
+          <input type="text" id="plate" placeholder="e.g. 60A-102.55">
+          <div class="error-text">Enter a valid, unused plate (e.g. 51C-889.21).</div>
+        </div>
+ 
+        <div class="field-row">
+          <div class="field" id="field_type">
+            <label for="type">Vehicle type</label>
+            <select id="type">
+              <option value="">Select type...</option>
+              <option>Cargo Van</option>
+              <option>Flatbed Truck</option>
+              <option>Refrigerated Truck</option>
+              <option>Container Truck</option>
+            </select>
+            <div class="error-text">Vehicle type is required.</div>
+          </div>
+          <div class="field" id="field_capacity">
+            <label for="capacity">Capacity (tons)</label>
+            <input type="number" id="capacity" step="0.1" min="0" placeholder="e.g. 5">
+            <div class="error-text">Enter a number greater than 0.</div>
+          </div>
+        </div>
+ 
+        <div class="field" id="field_manufacturer">
+          <label for="manufacturer">Manufacturer</label>
+          <input type="text" id="manufacturer" placeholder="e.g. Hino">
+          <div class="error-text">Manufacturer is required.</div>
+        </div>
+ 
+        <div class="field-row">
+          <div class="field" id="field_branch">
+            <label for="branch">Branch</label>
+            <select id="branch">
+              <option value="">Select branch...</option>
+              <option>Bien Hoa Branch</option>
+              <option>District 7 Branch</option>
+            </select>
+            <div class="error-text">Branch is required.</div>
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="Available">Available</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+          </div>
+        </div>
+        <p class="small text-muted mt-0">To assign a driver, use the "Assign" button on the vehicle row.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancelVehicleModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save vehicle</button>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+<!-- Assign driver modal -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Assign driver</h3>
+      <button class="modal-close" id="closeAssignModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="mt-0" id="assignVehicleLabel"></p>
+      <div class="field" id="field_driverSelect">
+        <label for="driverSelect">Available driver</label>
+        <select id="driverSelect"></select>
+        <div class="error-text">No available drivers to assign.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="unassignButton">Unassign current driver</button>
+      <button type="button" class="btn btn-primary" id="confirmAssignButton">Confirm</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <h3>Remove vehicle?</h3>
+      <button class="modal-close" id="closeDeleteModal">&times;</button>
+    </div>
+    <div class="modal-body"><p class="mt-0" id="deleteMessage"></p></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="cancelDeleteButton">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmDeleteButton">Remove</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script src="store.js"></script>
+<script>window.currentPage = "vehicles";</script>
+<script src="sidebar.js"></script>
+<script src="vehicles.js"></script>
+</body>
+</html>

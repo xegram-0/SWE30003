@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Staff Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+<div class="login-page">
+  <div class="login-box">
+    <div class="logo">Smart<span>FM</span></div>
+    <p class="subtitle">Sign in with your staff account.</p>
+ 
+    <div id="alertBox" class="alert alert-error"></div>
+ 
+    <form id="loginForm" novalidate>
+      <div class="field" id="usernameField">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" placeholder="e.g. manager1">
+        <div class="error-text">Username is required.</div>
+      </div>
+ 
+      <div class="field" id="passwordField">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="Password">
+        <div class="error-text">Password is required.</div>
+      </div>
+ 
+      <button type="submit" class="btn btn-primary" id="loginButton" style="width:100%;">Sign in</button>
+    </form>
+ 
+    <div class="demo-info">
+      <strong>Demo account:</strong> manager1 / Manager@123<br>
+      3 wrong attempts will lock the account.
+    </div>
+  </div>
+</div>
+ 
+<script src="store.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

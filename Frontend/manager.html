@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+ 
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Fleet and driver availability across all branches.</p>
+      </div>
+    </div>
+ 
+    <div class="stats">
+      <div class="card card-pad">
+        <div class="stat-label">Total Vehicles</div>
+        <div class="stat-value" id="totalVehicles">0</div>
+      </div>
+      <div class="card card-pad">
+        <div class="stat-label">Available Vehicles</div>
+        <div class="stat-value green" id="availableVehicles">0</div>
+      </div>
+      <div class="card card-pad">
+        <div class="stat-label">Total Drivers</div>
+        <div class="stat-value" id="totalDrivers">0</div>
+      </div>
+      <div class="card card-pad">
+        <div class="stat-label">Available Drivers</div>
+        <div class="stat-value green" id="availableDrivers">0</div>
+      </div>
+    </div>
+ 
+    <h2>Quick links</h2>
+    <div class="stats" style="grid-template-columns: repeat(2,1fr);">
+      <a href="vehicles.html" class="card card-pad" style="text-decoration:none; display:block;">
+        <strong>Manage vehicles →</strong>
+        <p class="text-muted small">Add, edit or assign fleet vehicles.</p>
+      </a>
+      <a href="drivers.html" class="card card-pad" style="text-decoration:none; display:block;">
+        <strong>Manage drivers →</strong>
+        <p class="text-muted small">Register drivers and track license status.</p>
+      </a>
+    </div>
+ 
+    <h2 style="margin-top:26px;">Vehicles in maintenance</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Plate</th><th>Type</th><th>Branch</th></tr></thead>
+        <tbody id="maintenanceRows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+ 
+<script src="store.js"></script>
+<script>window.currentPage = "dashboard";</script>
+<script src="sidebar.js"></script>
+<script src="manager.js"></script>
+</body>
+</html>
