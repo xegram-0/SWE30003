@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Manager Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">Smart<span>FM</span></div>
+
+    <div class="nav-group-label">Overview</div>
+    <a href="manager.html" class="nav-link active"><span class="nav-ico">◆</span> Dashboard</a>
+
+    <div class="nav-group-label">Fleet Operations</div>
+    <a href="vehicles.html" class="nav-link"><span class="nav-ico">▭</span> Vehicle Management</a>
+    <a href="drivers.html" class="nav-link"><span class="nav-ico">◎</span> Driver Management</a>
+
+    <div class="sidebar-foot">
+      <div class="who">
+        <div class="avatar" id="avatarInitial">?</div>
+        <div>
+          <div class="who-name" id="whoName">—</div>
+          <div class="who-role" id="whoRole">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" style="width:100%; justify-content:center;">Log out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Welcome back<span id="welcomeName"></span></h1>
+        <p class="desc">Here's a live snapshot of ABC-Trans' fleet and driver availability across branches.</p>
+      </div>
+    </div>
+    <div class="route-rule"></div>
+
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <div class="stat-label">Total Vehicles</div>
+        <div class="stat-value" id="statTotalVehicles">0</div>
+        <div class="stat-sub">Across all branches</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Available Vehicles</div>
+        <div class="stat-value stat-accent2" id="statAvailVehicles">0</div>
+        <div class="stat-sub">Ready to assign</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Total Drivers</div>
+        <div class="stat-value" id="statTotalDrivers">0</div>
+        <div class="stat-sub">Registered with ABC-Trans</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Available Drivers</div>
+        <div class="stat-value stat-accent2" id="statAvailDrivers">0</div>
+        <div class="stat-sub">Ready to assign</div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Quick actions</h2></div>
+    <div class="stat-grid" style="grid-template-columns: repeat(2,1fr);">
+      <a href="vehicles.html" class="card card-pad" style="text-decoration:none; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:600; margin-bottom:4px;">Manage vehicles</div>
+          <div class="text-muted small">Add, edit or retire fleet vehicles, and assign drivers.</div>
+        </div>
+        <span style="font-size:1.3rem; color: var(--amber-dark);">→</span>
+      </a>
+      <a href="drivers.html" class="card card-pad" style="text-decoration:none; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:600; margin-bottom:4px;">Manage drivers</div>
+          <div class="text-muted small">Register drivers, track license expiry and availability.</div>
+        </div>
+        <span style="font-size:1.3rem; color: var(--amber-dark);">→</span>
+      </a>
+    </div>
+
+    <div class="section-title"><h2>Vehicles needing attention</h2></div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Plate</th><th>Type</th><th>Branch</th><th>Status</th></tr>
+        </thead>
+        <tbody id="attentionRows"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/manager.js"></script>
+</body>
+</html>
