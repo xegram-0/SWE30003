@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Payment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-page payment-page">
+  <section class="auth-card card payment-workspace">
+    <div class="page-header" style="margin-bottom: 18px;">
+      <div>
+        <h2>Make a payment</h2>
+        <p class="subtitle text-muted">Select the order you want to pay for.</p>
+      </div>
+      <a href="customer.html" class="btn btn-outline">Back to portal</a>
+    </div>
+
+    <div id="emptyState" class="payment-empty" style="display:none;">
+      <strong>No unpaid orders right now.</strong>
+      <p class="mt-0">Create a new order first, then return here to settle payment.</p>
+      <div class="order-actions">
+        <a class="btn btn-outline" href="customer.html">Back to portal</a>
+      </div>
+    </div>
+
+    <div id="paymentContent" style="display:none; flex:1; min-height:0;">
+      <div id="alertBox" class="alert alert-error"></div>
+
+      <div class="payment-single">
+        <div class="summary-box">
+          <div class="summary-row"><span>Customer</span><strong id="customerName">-</strong></div>
+          <div class="summary-row"><span>Customer ID</span><strong id="customerId">-</strong></div>
+          <div class="summary-row"><span>Amount due</span><strong id="amountDue">-</strong></div>
+        </div>
+
+        <div class="portal-card" style="padding:18px;">
+          <div class="order-step"><span class="dot"></span><span>Payment details</span></div>
+          <h3 id="orderTitle">Choose an order</h3>
+          <p id="orderSubtitle" class="small text-muted">Select an order from the list to continue.</p>
+
+          <div class="summary-box">
+            <div class="summary-row"><span>Pickup</span><strong id="pickupSummary">-</strong></div>
+            <div class="summary-row"><span>Delivery</span><strong id="deliverySummary">-</strong></div>
+            <div class="summary-row"><span>Service</span><strong id="serviceSummary">-</strong></div>
+            <div class="summary-row"><span>Status</span><strong id="statusSummary">-</strong></div>
+          </div>
+
+          <div class="payment-option active" data-method="Cash" id="cashOption">
+            <h4>Cash on delivery</h4>
+            <p>Mark this order as paid in cash and generate a receipt reference.</p>
+          </div>
+          <div class="payment-option" data-method="Card" id="cardOption">
+            <h4>Card payment</h4>
+            <p>Enter card details for a simulated online payment approval.</p>
+          </div>
+
+          <div id="cardFields" class="payment-fields">
+            <div class="field" id="field_cardName">
+              <label for="cardName">Cardholder name</label>
+              <input type="text" id="cardName" placeholder="Name on card">
+              <div class="error-text">Cardholder name is required.</div>
+            </div>
+            <div class="field" id="field_cardNumber">
+              <label for="cardNumber">Card number</label>
+              <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number" maxlength="19">
+              <div class="error-text">Enter a valid card number.</div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="field_cardExpiry">
+                <label for="cardExpiry">Expiry</label>
+                <input type="text" id="cardExpiry" placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp" maxlength="5">
+                <div class="error-text">Enter a valid expiry date.</div>
+              </div>
+              <div class="field" id="field_cardCvv">
+                <label for="cardCvv">CVV</label>
+                <input type="password" id="cardCvv" placeholder="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4">
+                <div class="error-text">Enter a valid CVV.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="paymentNote">Payment note</label>
+            <textarea id="paymentNote" placeholder="Optional note for this transaction"></textarea>
+          </div>
+
+          <div class="order-actions">
+            <button type="button" class="btn btn-primary" id="payButton">Confirm payment</button>
+          </div>
+
+          <div id="receiptBox" class="receipt-box" style="display:none;">
+            <h4>Receipt</h4>
+            <div class="receipt-code" id="receiptCode">-</div>
+            <p id="receiptText" class="small text-muted"></p>
+            <div class="order-actions">
+              <a class="btn btn-outline" id="viewReceiptButton" href="customer-receipt.html">View receipt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer-payment.js"></script>
+</body>
+</html>

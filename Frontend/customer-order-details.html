@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Order Details</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-page functional-page details-page">
+  <section class="auth-card card functional-workspace">
+    <div class="page-header">
+      <div>
+        <h2>Order details</h2>
+        <p class="subtitle text-muted">View the full summary and tracking progress for this order.</p>
+      </div>
+      <div class="portal-actions" style="margin-top:0;">
+        <a href="customer-history.html" class="btn btn-outline">Back to history</a>
+        <a href="customer.html" class="btn btn-outline">Back to portal</a>
+      </div>
+    </div>
+
+    <div id="emptyState" class="payment-empty" style="display:none;">
+      <strong>No order selected</strong>
+      <p class="mt-0">Go back to history and open an order to see its details.</p>
+      <div class="order-actions">
+        <a class="btn btn-outline" href="customer-history.html">Open history</a>
+        <a class="btn btn-outline" href="customer.html">Back to portal</a>
+      </div>
+    </div>
+
+    <div id="detailsContent" style="display:none; flex:1; min-height:0;">
+      <div class="details-banner">
+        <div>
+          <div class="order-step"><span class="dot"></span><span>Past order record</span></div>
+          <p id="detailsBannerText" class="mt-0 small text-muted">Archived order summary and tracking history.</p>
+        </div>
+        <span id="detailsStatusPill" class="pill pill-muted">-</span>
+      </div>
+
+      <div class="details-grid">
+        <div class="tracking-card">
+          <div class="order-step"><span class="dot"></span><span>Order summary</span></div>
+          <div class="summary-box">
+            <div class="summary-row"><span>Order ID</span><strong id="orderId">-</strong></div>
+            <div class="summary-row"><span>Status</span><strong id="orderStatus">-</strong></div>
+            <div class="summary-row"><span>Payment</span><strong id="paymentSummary">-</strong></div>
+            <div class="summary-row"><span>Amount</span><strong id="amountSummary">-</strong></div>
+            <div class="summary-row"><span>Created</span><strong id="createdSummary">-</strong></div>
+          </div>
+          <div class="order-actions">
+            <a id="primaryActionButton" class="btn btn-primary" href="customer-payment.html">Continue</a>
+            <a id="receiptButton" class="btn btn-outline" href="customer-receipt.html" style="display:none;">View receipt</a>
+          </div>
+        </div>
+
+        <div class="tracking-card">
+          <div class="order-step"><span class="dot"></span><span>Shipment details</span></div>
+          <div class="summary-box">
+            <div class="summary-row"><span>Pickup</span><strong id="pickupSummary">-</strong></div>
+            <div class="summary-row"><span>Delivery</span><strong id="deliverySummary">-</strong></div>
+            <div class="summary-row"><span>Service</span><strong id="serviceSummary">-</strong></div>
+            <div class="summary-row"><span>Package</span><strong id="packageSummary">-</strong></div>
+          </div>
+          <p id="notesSummary" class="small text-muted"></p>
+        </div>
+      </div>
+
+      <div class="tracking-card">
+        <div class="order-step"><span class="dot"></span><span>Tracking timeline</span></div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer-order-details.js"></script>
+</body>
+</html>

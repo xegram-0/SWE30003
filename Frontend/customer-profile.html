@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Customer Profile & Settings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-page functional-page profile-page">
+  <section class="auth-card card functional-workspace">
+    <div class="page-header">
+      <div>
+        <h2>Profile & settings</h2>
+        <p class="subtitle text-muted">Update your account details, password, and notification preferences.</p>
+      </div>
+      <div class="portal-actions" style="margin-top:0;">
+        <a href="customer.html" class="btn btn-outline">Back to portal</a>
+        <button type="button" class="btn btn-outline" id="logoutButton">Log out</button>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h3>Account overview</h3>
+        <p class="small text-muted">Your current login and contact details at a glance.</p>
+        <div class="summary-box">
+          <div class="summary-row"><span>Customer ID</span><strong id="customerId">-</strong></div>
+          <div class="summary-row"><span>Name</span><strong id="accountName">-</strong></div>
+          <div class="summary-row"><span>Username</span><strong id="accountUsername">-</strong></div>
+          <div class="summary-row"><span>Email</span><strong id="accountEmail">-</strong></div>
+          <div class="summary-row"><span>Phone</span><strong id="accountPhone">-</strong></div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-row"><span>Account type</span><strong>Customer</strong></div>
+          <div class="summary-row"><span>Status</span><strong class="pill pill-success">Active</strong></div>
+        </div>
+      </div>
+
+      <div class="profile-stack">
+        <section class="profile-card">
+          <h3>Edit profile</h3>
+          <p class="small text-muted">Change the details used on orders and receipts.</p>
+          <form id="profileForm" novalidate>
+            <div class="field" id="nameField">
+              <label for="fullName">Full name</label>
+              <input type="text" id="fullName" autocomplete="name" required>
+              <div class="error-text">Full name is required.</div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="phoneField">
+                <label for="phone">Phone number</label>
+                <input type="text" id="phone" autocomplete="tel" required>
+                <div class="error-text">Enter a valid phone number.</div>
+              </div>
+              <div class="field" id="emailField">
+                <label for="email">Email</label>
+                <input type="email" id="email" autocomplete="email" required>
+                <div class="error-text">Enter a valid email address.</div>
+              </div>
+            </div>
+            <div class="field" id="usernameField">
+              <label for="username">Username</label>
+              <input type="text" id="username" autocomplete="username" minlength="4" maxlength="20" required>
+              <div class="error-text">Username must be 4 to 20 characters and unique.</div>
+            </div>
+            <div class="profile-actions">
+              <button type="submit" class="btn btn-primary" id="saveProfileButton">Save profile</button>
+              <button type="button" class="btn btn-outline" id="resetProfileButton">Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="profile-card">
+          <h3>Security</h3>
+          <p class="small text-muted">Keep your sign-in details private and current.</p>
+          <form id="passwordForm" novalidate>
+            <div class="field" id="currentPasswordField">
+              <label for="currentPassword">Current password</label>
+              <input type="password" id="currentPassword" autocomplete="current-password" required>
+              <div class="error-text">Enter your current password.</div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="newPasswordField">
+                <label for="newPassword">New password</label>
+                <input type="password" id="newPassword" autocomplete="new-password" minlength="8" required>
+                <div class="error-text">Password must be at least 8 characters.</div>
+              </div>
+              <div class="field" id="confirmPasswordField">
+                <label for="confirmPassword">Confirm password</label>
+                <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required>
+                <div class="error-text">Passwords must match.</div>
+              </div>
+            </div>
+            <div class="profile-actions">
+              <button type="submit" class="btn btn-primary" id="savePasswordButton">Update password</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="profile-card">
+          <h3>Notification preferences</h3>
+          <p class="small text-muted">Choose how you want to hear about order updates.</p>
+          <form id="preferencesForm" novalidate>
+            <label class="toggle-row">
+              <input type="checkbox" id="emailNotifications">
+              <span>
+                <strong>Email notifications</strong>
+                <small>Send status updates and payment confirmations by email.</small>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="smsNotifications">
+              <span>
+                <strong>SMS notifications</strong>
+                <small>Receive delivery updates and alerts on your phone.</small>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="receiptCopies">
+              <span>
+                <strong>Receipt copies</strong>
+                <small>Keep a receipt copy attached to your profile for quick access.</small>
+              </span>
+            </label>
+            <div class="profile-actions">
+              <button type="submit" class="btn btn-primary" id="savePreferencesButton">Save preferences</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer-profile.js"></script>
+</body>
+</html>

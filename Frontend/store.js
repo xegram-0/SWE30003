@@ -38,6 +38,24 @@ function getDefaultData(){
         locked: false
       }
     ],
+    customers: [
+      {
+        id: "CU-3001",
+        name: "Customer One",
+        role: "Customer",
+        email: "customer1@smartfm.test",
+        phone: "0900 000 001",
+        username: "customer1",
+        password: "Customer@123",
+        failedAttempts: 0,
+        locked: false,
+        preferences: {
+          emailNotifications: true,
+          smsNotifications: true,
+          receiptCopies: true
+        }
+      }
+    ],
     drivers: [
       {
         id: "DR-2001",
@@ -88,14 +106,24 @@ function getDefaultData(){
         status: "Maintenance",
         assignedDriver: null
       }
-    ]
+    ],
+    orders: []
   };
 }
- 
+
+function normalizeData(data){
+  if(!data.orders) data.orders = [];
+  if(!data.customers) data.customers = [];
+  if(!data.staff) data.staff = [];
+  if(!data.drivers) data.drivers = [];
+  if(!data.vehicles) data.vehicles = [];
+  return data;
+}
+
 function loadData(){
   const saved = localStorage.getItem(STORAGE_KEY);
   if(saved){
-    return JSON.parse(saved);
+    return normalizeData(JSON.parse(saved));
   }
   const fresh = getDefaultData();
   saveData(fresh);
@@ -153,6 +181,48 @@ const Store = {
   getLoggedInUser(){
     const raw = sessionStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw) : null;
+  },
+
+  getCustomer(id){
+    return loadData().customers.find(c => c.id === id);
+  },
+
+  isCustomerUsernameTaken(username, ignoreId){
+    const normalized = username.trim().toLowerCase();
+    const data = loadData();
+
+    return data.customers.some(c =>
+      c.username.toLowerCase() === normalized && c.id !== ignoreId
+    ) || data.staff.some(s =>
+      s.username.toLowerCase() === normalized
+    );
+  },
+
+  updateCustomer(id, changes){
+    const data = loadData();
+    const customer = data.customers.find(c => c.id === id);
+    if(!customer) return { ok:false, reason:"customer-not-found" };
+
+    Object.assign(customer, changes);
+    saveData(data);
+    return { ok:true, customer };
+  },
+
+  changeCustomerPassword(id, currentPassword, newPassword){
+    const data = loadData();
+    const customer = data.customers.find(c => c.id === id);
+    if(!customer) return { ok:false, reason:"customer-not-found" };
+    if(customer.password !== currentPassword) return { ok:false, reason:"invalid-password" };
+
+    customer.password = newPassword;
+    saveData(data);
+    return { ok:true, customer };
+  },
+
+  getCurrentCustomer(){
+    const user = this.getLoggedInUser();
+    if(!user || user.role !== "Customer") return null;
+    return this.getCustomer(user.id);
   },
  
   logout(){
@@ -339,6 +409,153 @@ const Store = {
     vehicle.assignedDriver = null;
     saveData(data);
     return { ok:true };
+  },
+
+  /* ================= CUSTOMER LOGIN ================= */
+
+  loginCustomer(username, password){
+    const data = loadData();
+    const user = data.customers.find(
+      c => c.username.toLowerCase() === username.toLowerCase()
+    );
+
+    if(!user) return { ok:false, reason:"invalid", attemptsLeft: null };
+    if(user.locked) return { ok:false, reason:"locked" };
+
+    if(user.password !== password){
+      user.failedAttempts++;
+      if(user.failedAttempts >= MAX_LOGIN_ATTEMPTS){
+        user.locked = true;
+      }
+      saveData(data);
+      return {
+        ok:false,
+        reason: user.locked ? "locked" : "invalid",
+        attemptsLeft: MAX_LOGIN_ATTEMPTS - user.failedAttempts
+      };
+    }
+
+    user.failedAttempts = 0;
+    saveData(data);
+    return { ok:true, user };
+  },
+
+  registerCustomer(customer){
+    const data = loadData();
+    const username = customer.username.trim();
+    const email = customer.email.trim().toLowerCase();
+
+    const usernameTaken = data.customers.some(
+      c => c.username.toLowerCase() === username.toLowerCase()
+    ) || data.staff.some(
+      s => s.username.toLowerCase() === username.toLowerCase()
+    );
+
+    if(usernameTaken){
+      return { ok:false, reason:"username-taken" };
+    }
+
+    const newCustomer = {
+      id: makeId("CU"),
+      name: customer.name.trim(),
+      phone: customer.phone.trim(),
+      email: email,
+      username: username,
+      password: customer.password,
+      role: "Customer",
+      failedAttempts: 0,
+      locked: false,
+      preferences: {
+        emailNotifications: true,
+        smsNotifications: true,
+        receiptCopies: true
+      }
+    };
+
+    data.customers.push(newCustomer);
+    saveData(data);
+    return { ok:true, user: newCustomer };
+  },
+
+  /* ================= ORDERS ================= */
+
+  getOrders(){
+    return loadData().orders;
+  },
+
+  getCustomerOrders(customerId){
+    return loadData().orders.filter(order => order.customerId === customerId);
+  },
+
+  getOrder(orderId){
+    return loadData().orders.find(order => order.id === orderId);
+  },
+
+  createOrder(order){
+    const data = loadData();
+    const customer = data.customers.find(c => c.id === order.customerId);
+    if(!customer) return { ok:false, reason:"customer-not-found" };
+
+    const newOrder = {
+      id: makeId("OR"),
+      customerId: order.customerId,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      customerEmail: customer.email,
+      pickupName: order.pickupName.trim(),
+      pickupPhone: order.pickupPhone.trim(),
+      pickupDate: order.pickupDate,
+      pickupAddress: order.pickupAddress.trim(),
+      deliveryName: order.deliveryName.trim(),
+      deliveryPhone: order.deliveryPhone.trim(),
+      deliveryAddress: order.deliveryAddress.trim(),
+      packageType: order.packageType,
+      packageDescription: order.packageDescription.trim(),
+      weightKg: Number(order.weightKg),
+      serviceType: order.serviceType,
+      paymentMethod: order.paymentMethod,
+      notes: order.notes.trim(),
+      estimatedFee: order.estimatedFee,
+      status: "Pending Payment",
+      paymentStatus: "Unpaid",
+      createdAt: new Date().toISOString()
+    };
+
+    data.orders.unshift(newOrder);
+    saveData(data);
+    return { ok:true, order: newOrder };
+  },
+
+  updateOrder(orderId, changes){
+    const data = loadData();
+    const order = data.orders.find(item => item.id === orderId);
+    if(!order) return { ok:false };
+
+    Object.assign(order, changes);
+    saveData(data);
+    return { ok:true, order };
+  },
+
+  payOrder(orderId, payment){
+    const data = loadData();
+    const order = data.orders.find(item => item.id === orderId);
+    if(!order) return { ok:false, reason:"order-not-found" };
+    if(order.paymentStatus === "Paid") return { ok:false, reason:"already-paid" };
+
+    const paidAt = new Date().toISOString();
+    const transactionId = makeId("TX");
+
+    order.paymentStatus = "Paid";
+    order.status = "Paid";
+    order.paymentMethod = payment.method;
+    order.paymentReference = transactionId;
+    order.paidAt = paidAt;
+    order.paymentNote = payment.note || (payment.method === "Card"
+      ? `Card payment approved for ${payment.cardName}`
+      : "Cash payment recorded");
+    saveData(data);
+
+    return { ok:true, order, transactionId, paidAt };
   }
 };
  
@@ -357,6 +574,9 @@ const Validate = {
   },
   licenseNumber(value){
     return /^[A-Za-z0-9-]{5,15}$/.test(value.trim());
+  },
+  email(value){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
   },
   notExpired(dateString){
     if(!dateString) return false;

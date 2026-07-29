@@ -9,31 +9,52 @@
 <body>
  
 <div class="login-page">
-  <div class="login-box">
-    <div class="logo">Smart<span>FM</span></div>
-    <p class="subtitle">Sign in with your staff account.</p>
- 
-    <div id="alertBox" class="alert alert-error"></div>
- 
-    <form id="loginForm" novalidate>
-      <div class="field" id="usernameField">
-        <label for="username">Username</label>
-        <input type="text" id="username" autocomplete="username" placeholder="e.g. manager1">
-        <div class="error-text">Username is required.</div>
+  <div class="login-box customer-login-box">
+    <div class="login-split">
+      <div class="login-primary">
+        <div class="customer-login-brand">
+          <div class="logo">Smart<span>FM</span></div>
+          <p class="subtitle">Sign in with your staff account.</p>
+          <p class="small text-muted mt-0">Manage fleet, drivers, and operations from the staff portal.</p>
+        </div>
+    
+        <div id="alertBox" class="alert alert-error"></div>
+    
+        <form id="loginForm" novalidate>
+          <div class="field" id="usernameField">
+            <label for="username">Username</label>
+            <input type="text" id="username" autocomplete="username" placeholder="e.g. manager1">
+            <div class="error-text">Username is required.</div>
+          </div>
+    
+          <div class="field" id="passwordField">
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" placeholder="Password">
+            <div class="error-text">Password is required.</div>
+          </div>
+    
+          <button type="submit" class="btn btn-primary" id="loginButton" style="width:100%;">Sign in</button>
+        </form>
+    
+        <div class="demo-info">
+          <strong>Demo account:</strong> manager1 / Manager@123<br>
+          3 wrong attempts will lock the account.
+        </div>
       </div>
- 
-      <div class="field" id="passwordField">
-        <label for="password">Password</label>
-        <input type="password" id="password" autocomplete="current-password" placeholder="Password">
-        <div class="error-text">Password is required.</div>
+
+      <div class="login-side">
+        <div class="login-side-title">Switch login</div>
+        <div class="login-switch-grid">
+          <a href="customer-register.html" class="login-option-card">
+            <strong>Create customer account</strong>
+            <span>Register a new customer profile for the portal.</span>
+          </a>
+          <a href="customer-login.html" class="login-option-card">
+            <strong>Customer login</strong>
+            <span>Open the customer portal to view orders and payments.</span>
+          </a>
+        </div>
       </div>
- 
-      <button type="submit" class="btn btn-primary" id="loginButton" style="width:100%;">Sign in</button>
-    </form>
- 
-    <div class="demo-info">
-      <strong>Demo account:</strong> manager1 / Manager@123<br>
-      3 wrong attempts will lock the account.
     </div>
   </div>
 </div>

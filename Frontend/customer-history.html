@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Order History</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-page functional-page history-page">
+  <section class="auth-card card functional-workspace">
+    <div class="page-header">
+      <div>
+        <h2>Order history</h2>
+        <p class="subtitle text-muted">Browse past orders, 10 at a time.</p>
+      </div>
+      <div class="portal-actions" style="margin-top:0;">
+        <a href="customer.html" class="btn btn-outline">Back to portal</a>
+      </div>
+    </div>
+
+    <div id="emptyState" class="payment-empty" style="display:none;">
+      <strong>No orders yet</strong>
+      <p class="mt-0">Create your first order to start tracking shipments here.</p>
+      <div class="order-actions">
+        <a class="btn btn-outline" href="customer.html">Back to portal</a>
+      </div>
+    </div>
+
+    <div id="historyContent" style="display:none; flex:1; min-height:0;">
+      <div id="alertBox" class="alert alert-error"></div>
+
+      <div class="history-toolbar">
+        <input type="text" id="searchInput" placeholder="Search order ID, address, or service...">
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option value="Pending Payment">Pending Payment</option>
+          <option value="Paid">Paid</option>
+          <option value="In Transit">In Transit</option>
+          <option value="Delivered">Delivered</option>
+        </select>
+      </div>
+
+      <div class="history-grid">
+        <div class="history-list-panel">
+          <h3>Your orders</h3>
+          <p>Select an order to open its details page.</p>
+          <div id="paginationTop" class="history-pagination"></div>
+          <div id="historyList" class="history-list"></div>
+          <div id="paginationBottom" class="history-pagination"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer-history.js"></script>
+</body>
+</html>

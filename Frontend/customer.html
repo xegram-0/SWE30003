@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Customer Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+<div class="login-page">
+  <div class="login-box" style="max-width: 1180px; width:100%;">
+    <div class="logo">Smart<span>FM</span></div>
+    <p class="subtitle" id="customerSubtitle">Customer portal</p>
+    <div class="portal-grid">
+      <div class="portal-stack">
+        <div class="portal-card">
+          <h2 id="welcomeHeading">Welcome!</h2>
+          <p id="welcomeText">Loading your customer dashboard...</p>
+          <div class="portal-actions">
+            <a class="btn btn-primary" href="customer-order.html">Create order</a>
+            <a class="btn btn-outline" href="customer-history.html">Order history</a>
+            <a class="btn btn-outline" href="customer-profile.html">Profile & settings</a>
+          </div>
+        </div>
+
+        <div class="portal-card">
+          <h3>Recent orders</h3>
+          <p class="small text-muted" id="recentOrdersHint">Track your latest requests here.</p>
+          <div id="recentOrders" class="portal-order-list"></div>
+        </div>
+      </div>
+
+      <div class="portal-card">
+        <h3>How this portal helps</h3>
+        <p>
+          Use this customer view to place new transport requests, check payment status, and review recent shipment activity.
+        </p>
+        <div class="summary-box">
+          <div class="summary-row"><span>Account</span><strong id="customerName">-</strong></div>
+          <div class="summary-row"><span>Customer ID</span><strong id="customerId">-</strong></div>
+          <div class="summary-row"><span>Status</span><strong class="pill pill-success">Active</strong></div>
+        </div>
+        <p class="mt-0">This portal now uses the customer API for live data.</p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer.js"></script>
+</body>
+</html>

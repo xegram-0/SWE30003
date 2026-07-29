@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Create Order</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-page functional-page order-page">
+  <section class="auth-card card functional-workspace">
+    <div class="page-header" style="margin-bottom: 18px;">
+      <div>
+        <h2>Create order</h2>
+        <p class="subtitle text-muted">Fill in the shipment details below.</p>
+      </div>
+      <a href="customer.html" class="btn btn-outline">Back to portal</a>
+    </div>
+
+    <div class="order-step"><span class="dot"></span><span>Step 1 of 1</span></div>
+
+    <div id="alertBox" class="alert alert-error"></div>
+
+    <form id="orderForm" novalidate>
+      <div class="summary-box">
+        <div class="summary-row"><span>Customer</span><strong id="customerName">-</strong></div>
+        <div class="summary-row"><span>Customer ID</span><strong id="customerId">-</strong></div>
+        <div class="summary-row"><span>Estimated fee</span><strong id="estimatedFee">-</strong></div>
+        <div class="summary-row"><span>Estimated delivery</span><strong id="estimatedDelivery">-</strong></div>
+      </div>
+
+      <div class="order-actions order-actions-inline">
+        <button type="button" class="btn btn-outline btn-small" id="autofillButton">Autofill demo details</button>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pickupName">Pickup contact</label>
+          <input type="text" id="pickupName" readonly>
+        </div>
+        <div class="field">
+          <label for="pickupPhone">Pickup phone</label>
+          <input type="text" id="pickupPhone" readonly>
+        </div>
+      </div>
+
+      <div class="field" id="field_pickupDate">
+        <label for="pickupDate">Requested pickup date</label>
+        <input type="date" id="pickupDate" required>
+        <div class="error-text">Select today or a future date.</div>
+      </div>
+
+      <div class="field" id="field_pickupAddress">
+        <label for="pickupAddress">Pickup address</label>
+        <input type="text" id="pickupAddress" placeholder="Pickup street address" required>
+        <div class="error-text">Pickup address is required.</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field" id="field_deliveryName">
+          <label for="deliveryName">Delivery contact</label>
+          <input type="text" id="deliveryName" placeholder="Recipient name" required>
+          <div class="error-text">Delivery contact is required.</div>
+        </div>
+        <div class="field" id="field_deliveryPhone">
+          <label for="deliveryPhone">Delivery phone</label>
+          <input type="text" id="deliveryPhone" placeholder="Recipient phone" required>
+          <div class="error-text">Enter a valid phone number.</div>
+        </div>
+      </div>
+
+      <div class="field" id="field_deliveryAddress">
+        <label for="deliveryAddress">Delivery address</label>
+        <input type="text" id="deliveryAddress" placeholder="Where should we deliver?" required>
+        <div class="error-text">Delivery address is required.</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field" id="field_packageType">
+          <label for="packageType">Package type</label>
+          <select id="packageType" required>
+            <option value="">Select package type...</option>
+            <option value="Documents">Documents</option>
+            <option value="Small Parcel">Small Parcel</option>
+            <option value="Medium Parcel">Medium Parcel</option>
+            <option value="Fragile Goods">Fragile Goods</option>
+          </select>
+          <div class="error-text">Package type is required.</div>
+        </div>
+        <div class="field" id="field_weightKg">
+          <label for="weightKg">Weight (kg)</label>
+          <input type="number" id="weightKg" step="0.1" min="0.1" placeholder="e.g. 4.5" required>
+          <div class="error-text">Enter a weight greater than 0.</div>
+        </div>
+      </div>
+
+      <div class="field" id="field_packageDescription">
+        <label for="packageDescription">Package description</label>
+        <textarea id="packageDescription" placeholder="Brief description of the goods" required></textarea>
+        <div class="error-text">Package description is required.</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field" id="field_serviceType">
+          <label for="serviceType">Service level</label>
+          <select id="serviceType" required>
+            <option value="">Select service...</option>
+            <option value="Standard">Standard</option>
+            <option value="Express">Express</option>
+            <option value="Same Day">Same Day</option>
+          </select>
+          <div class="error-text">Service level is required.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">Order notes</label>
+        <textarea id="notes" placeholder="Optional delivery instructions or handling notes"></textarea>
+      </div>
+
+      <div class="order-actions">
+        <button type="submit" class="btn btn-primary" id="submitButton">Create order</button>
+        <a href="customer.html" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+
+    <div id="confirmationPanel" class="confirmation-panel">
+      <h3>Order created</h3>
+      <p id="confirmationText" class="mt-0"></p>
+      <div class="summary-box" id="confirmationSummary"></div>
+      <div class="order-actions">
+        <a href="customer-payment.html" class="btn btn-primary" id="payNowButton">Pay now</a>
+        <a href="customer.html" class="btn btn-primary">Back to portal</a>
+        <button type="button" class="btn btn-outline" id="newOrderButton">Create another order</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer-order.js"></script>
+</body>
+</html>

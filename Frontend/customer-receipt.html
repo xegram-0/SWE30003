@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartFM — Payment Receipt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-page functional-page receipt-page">
+  <section class="auth-card card functional-workspace">
+    <div class="page-header">
+      <div>
+        <h2>Payment receipt</h2>
+        <p class="subtitle text-muted">View and save the completed transaction details.</p>
+      </div>
+      <div class="portal-actions" style="margin-top:0;">
+        <button type="button" class="btn btn-outline" id="printButton">Print receipt</button>
+        <a href="customer-history.html" class="btn btn-primary">Back to history</a>
+      </div>
+    </div>
+
+    <div id="emptyState" class="payment-empty" style="display:none;">
+      <strong>No paid order selected</strong>
+      <p class="mt-0">Open this page from a completed payment or select a paid order from history.</p>
+      <div class="order-actions">
+        <a class="btn btn-primary" href="customer-history.html">Open history</a>
+        <a class="btn btn-outline" href="customer.html">Back to portal</a>
+      </div>
+    </div>
+
+    <div id="receiptContent" class="receipt-sheet" style="display:none;">
+      <div class="receipt-header">
+        <div>
+          <div class="logo">Smart<span>FM</span></div>
+          <div class="receipt-title">Official payment receipt</div>
+        </div>
+        <div class="receipt-code" id="receiptCode">-</div>
+      </div>
+
+      <div class="receipt-grid">
+        <div class="summary-box">
+          <div class="summary-row"><span>Customer</span><strong id="customerName">-</strong></div>
+          <div class="summary-row"><span>Customer ID</span><strong id="customerId">-</strong></div>
+          <div class="summary-row"><span>Order ID</span><strong id="orderId">-</strong></div>
+          <div class="summary-row"><span>Receipt date</span><strong id="paidAt">-</strong></div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row"><span>Payment method</span><strong id="paymentMethod">-</strong></div>
+          <div class="summary-row"><span>Status</span><strong id="status">-</strong></div>
+          <div class="summary-row"><span>Amount paid</span><strong id="amountPaid">-</strong></div>
+          <div class="summary-row"><span>Reference note</span><strong id="paymentNote">-</strong></div>
+        </div>
+      </div>
+
+      <div class="receipt-body">
+        <div class="tracking-card">
+          <h3>Shipment summary</h3>
+          <div class="summary-box">
+            <div class="summary-row"><span>Pickup</span><strong id="pickupSummary">-</strong></div>
+            <div class="summary-row"><span>Delivery</span><strong id="deliverySummary">-</strong></div>
+            <div class="summary-row"><span>Service</span><strong id="serviceSummary">-</strong></div>
+            <div class="summary-row"><span>Package</span><strong id="packageSummary">-</strong></div>
+          </div>
+        </div>
+
+        <div class="tracking-card">
+          <h3>Receipt details</h3>
+          <p id="receiptMessage" class="mt-0"></p>
+          <div class="receipt-total">
+            <span>Total paid</span>
+            <strong id="totalPaid">-</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="store.js"></script>
+<script src="customer-api.js"></script>
+<script src="customer-receipt.js"></script>
+</body>
+</html>
