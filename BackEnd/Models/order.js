@@ -38,7 +38,7 @@ export class Shipment{
         this.vehicle = vehicle;
     }
 
-    UpdateShipmentStatus(status) {
+    UpdateShipmentStatus(status,order) {
         this.status = status;
     }
     ChangeDestination(destination){

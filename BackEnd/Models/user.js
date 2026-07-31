@@ -38,17 +38,64 @@ class StaffAccount{
     }
 }
 export class Manager extends StaffAccount{
+    //approve user suggest order
     ApproveOrder(order){
         order.UpdateOrderStatus(OrderStatus.CONFIRMED);
     }
-    CancleOrder(order){
+    //cacnel order and shipment
+    CancleOrder(order,shipment){
         order.UpdateOrderStatus(OrderStatus.CANCELLED);
+        shipment.UpdateDriverStatus(OrderStatus.CANCELLED);
     }
+    //change shipment status
     UpdateShipmentStatus(shipment,status){
         shipment.UpdateShipmentStatus(status);
     }
+    //change shipment destination
     ChangeDestination(shipment,destination){
         shipment.ChangeDestination(destination);
+    }
+    //assign available driver
+    assignDriver(shipment,driver){
+        if(driver.status !== DriverStatus.AVAILABLE){
+            return false;
+        }
+        shipment.AssignDriver(driver);
+        driver.UpdateDriverStatus(DriverStatus.BUSY);
+
+        return true;
+    }
+    // assign available vehicle
+    assignVehicle(shipment, vehicle) {
+
+        if (vehicle.status !== VehicleStatus.AVAILABLE)
+            return false;
+
+        shipment.AssignVehicle(vehicle);
+        vehicle.UpdateVehicleStatus(VehicleStatus.IN_USE);
+
+        return true;
+    }
+    // free driver
+    releaseDriver(Driver){
+        driver.UpdateDriverStatus(DriverStatus.AVAILABLE);
+    }
+    // free vehicle
+    releaseVehicle(vehicle){
+        vehicle.UpdateVehicleStatus(VehicleStatus.AVAILABLE);
+    }
+    // release all idenity the shipment hold
+    cancelShipment(shipment) {
+    
+        if (shipment.driver)
+            this.releaseDriver(shipment.driver);
+    
+        if (shipment.vehicle)
+            this.releaseVehicle(shipment.vehicle);
+    
+        shipment.updateStatus(
+            ShipmentStatus.CANCELLED
+        );
     }
 }
 
