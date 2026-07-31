@@ -1,0 +1,22 @@
+{
+  "name": "sqlite-orm-app",
+  "version": "1.0.0",
+  "description": "Example Node.js app using Prisma ORM with SQLite",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "migrate": "npx prisma migrate dev --name init",
+    "studio": "npx prisma studio",
+    "generate": "npx prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.0.0",
+    "@prisma/adapter-better-sqlite3": "^7.0.0",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "prisma": "^7.0.0"
+  }
+}

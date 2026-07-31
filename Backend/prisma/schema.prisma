@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // Connection URL now lives in prisma.config.ts (Prisma ORM v7+)
+}
+
+// ---------- Credentials (kept separate from role data) ----------
+
+model AccountCredential {
+  id            Int           @id @default(autoincrement())
+  username      String        @unique
+  password      String
+  accountant    Accountant?
+  driver        Driver?
+  orderManager  OrderManager?
+  customer      Customer?
+}
+
+// ---------- Staff (flattened, no abstract Account/Staff tables) ----------
+
+model Accountant {
+  id             Int               @id @default(autoincrement())
+  name           String
+  credential     AccountCredential @relation(fields: [credentialId], references: [id])
+  credentialId   Int               @unique
+  invoices       Invoice[]
+}
+
+model Driver {
+  id             Int               @id @default(autoincrement())
+  name           String
+  driverLicense  String
+  credential     AccountCredential @relation(fields: [credentialId], references: [id])
+  credentialId   Int               @unique
+  vehicle        Vehicle?
+  shipments      Shipment[]
+}
+
+model OrderManager {
+  id             Int               @id @default(autoincrement())
+  name           String
+  credential     AccountCredential @relation(fields: [credentialId], references: [id])
+  credentialId   Int               @unique
+  shipments      Shipment[]
+}
+
+// ---------- Customer (flattened) ----------
+
+model Customer {
+  id                 Int                 @id @default(autoincrement())
+  name               String
+  credential         AccountCredential   @relation(fields: [credentialId], references: [id])
+  credentialId       Int                 @unique
+  orders             Order[]
+  shipmentOfferings  ShipmentOffering[]
+  shipmentTrackers   ShipmentTracker[]
+}
+
+// ---------- Shipment domain ----------
+
+model Vehicle {
+  id          Int        @id @default(autoincrement())
+  driver      Driver     @relation(fields: [driverId], references: [id])
+  driverId    Int        @unique
+  shipment    Shipment?
+}
+
+model Shipment {
+  id               Int           @id @default(autoincrement())
+  driver           Driver        @relation(fields: [driverId], references: [id])
+  driverId         Int
+  orderManager     OrderManager  @relation(fields: [orderManagerId], references: [id])
+  orderManagerId   Int
+  vehicle          Vehicle       @relation(fields: [vehicleId], references: [id])
+  vehicleId        Int           @unique
+  order            Order?
+  trackerId        Int? @unique
+  tracker          ShipmentTracker? @relation(fields: [trackerId], references: [id])
+  
+}
+
+model Order {
+  id                Int              @id @default(autoincrement())
+  customer          Customer         @relation(fields: [customerId], references: [id])
+  customerId        Int
+  shipment          Shipment         @relation(fields: [shipmentId], references: [id])
+  shipmentId        Int              @unique
+  invoice           Invoice?
+
+}
+
+model ShipmentOffering {
+  id          Int      @id @default(autoincrement())
+  title       String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  customerId  Int
+}
+
+model ShipmentTracker {
+  id             Int           @id @default(autoincrement())
+  shipmentId     Int
+  shipment       Shipment?
+  orderId        Int           @unique
+  customer       Customer      @relation(fields: [customerId], references: [id])
+  customerId     Int
+  shipmentData   ShipmentData[]
+}
+
+model ShipmentData {
+  id          Int             @id @default(autoincrement())
+  tracker     ShipmentTracker @relation(fields: [trackerId], references: [id])
+  trackerId   Int             @unique
+  location    String
+  timestamp   DateTime        @default(now())
+}
+
+// ---------- Billing ----------
+
+model Invoice {
+  id             Int         @id @default(autoincrement())
+  order          Order       @relation(fields: [orderId], references: [id])
+  orderId        Int         @unique
+  accountant     Accountant  @relation(fields: [accountantId], references: [id])
+  accountantId   Int
+  payment        Payment?
+  createdAt      DateTime    @default(now())
+}
+
+enum PaymentType {
+  CARD
+  CASH
+}
+
+model Payment {
+  id            Int          @id @default(autoincrement())
+  invoice       Invoice      @relation(fields: [invoiceId], references: [id])
+  invoiceId     Int          @unique
+  type          PaymentType
+  amount        Float
+  cardPayment   CardPayment?
+  cashPayment   CashPayment?
+}
+
+model CardPayment {
+  id          Int      @id @default(autoincrement())
+  payment     Payment  @relation(fields: [paymentId], references: [id])
+  paymentId   Int      @unique
+  cardNumber  String
+  cardHolder  String
+}
+
+model CashPayment {
+  id              Int      @id @default(autoincrement())
+  payment         Payment  @relation(fields: [paymentId], references: [id])
+  paymentId       Int      @unique
+  amountTendered  Float
+}
