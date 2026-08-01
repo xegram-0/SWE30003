@@ -82,6 +82,19 @@ a{ color: inherit; }
   outline: 2px solid var(--amber);
   outline-offset: 1px;
 }
+.input-with-action{
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.input-with-action input{
+  min-width: 0;
+  flex: 1;
+}
+.input-with-action .btn{
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .field textarea:focus{
   outline: 2px solid var(--amber);
   outline-offset: 1px;

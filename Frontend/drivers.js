@@ -13,7 +13,7 @@ const driverRows = document.getElementById("driverRows");
 function isLicenseExpired(dateString){
   const today = new Date();
   today.setHours(0,0,0,0);
-  return new Date(dateString) < today;
+  return new Date(`${dateString}T00:00:00`) <= today;
 }
 
 Store.updateExpiredDrivers();
@@ -27,14 +27,16 @@ function renderDriverTable(){
   let drivers = Store.getDrivers();
  
   drivers = drivers.filter(function(driver){
-    const searchable = (driver.name + " " + driver.licenseNumber + " " + driver.branch).toLowerCase();
+    const searchable = (
+      driver.name + " " + driver.licenseClass + " " + driver.licenseNumber + " " + driver.branch
+    ).toLowerCase();
     const matchesSearch = searchText === "" || searchable.includes(searchText);
     const matchesStatus = statusValue === "" || driver.status === statusValue;
     return matchesSearch && matchesStatus;
   });
  
   if(drivers.length === 0){
-    driverRows.innerHTML = `<tr class="empty-row"><td colspan="8">No drivers found.</td></tr>`;
+    driverRows.innerHTML = `<tr class="empty-row"><td colspan="9">No drivers found.</td></tr>`;
     return;
   }
  
@@ -50,6 +52,7 @@ function renderDriverTable(){
       <tr>
         <td><strong>${driver.name}</strong></td>
         <td>${driver.phone}</td>
+        <td>${driver.licenseClass}</td>
         <td>${driver.licenseNumber}</td>
         <td>${expiryCell}</td>
         <td>${driver.branch}</td>
@@ -76,20 +79,117 @@ const driverForm = document.getElementById("driverForm");
 const editingDriverIdInput = document.getElementById("editingDriverId");
  
 const nameInput = document.getElementById("name");
+const autoFillDriverButton = document.getElementById("autoFillDriverButton");
 const phoneInput = document.getElementById("phone");
+const licenseClassInput = document.getElementById("licenseClass");
+const licenseClassError = document.getElementById("licenseClassError");
 const licenseNumberInput = document.getElementById("licenseNumber");
 const licenseExpiryInput = document.getElementById("licenseExpiry");
 const branchInput = document.getElementById("branch");
  
 function clearDriverFormErrors(){
-  ["field_name", "field_phone", "field_license", "field_expiry", "field_branch"].forEach(function(id){
+  ["field_name", "field_phone", "field_licenseClass", "field_license", "field_expiry", "field_branch"].forEach(function(id){
     document.getElementById(id).classList.remove("has-error");
   });
+  licenseClassError.textContent = "Select a licence class.";
+}
+
+const vietnameseFamilyNames = [
+  "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ",
+  "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý"
+];
+const vietnameseMiddleNames = [
+  "Văn", "Thị", "Minh", "Đức", "Hữu", "Quốc", "Thanh", "Ngọc",
+  "Gia", "Hoài"
+];
+const vietnameseGivenNames = [
+  "An", "Anh", "Bình", "Cường", "Dũng", "Hải", "Hùng", "Khang",
+  "Linh", "Long", "Mai", "Nam", "Phúc", "Quân", "Sơn", "Trang",
+  "Tuấn", "Vy"
+];
+
+function randomInteger(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randomItem(items){
+  return items[randomInteger(0, items.length - 1)];
+}
+
+function formatDateForInput(date){
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function tomorrowDateString(){
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return formatDateForInput(tomorrow);
+}
+
+function generateVietnameseName(){
+  return `${randomItem(vietnameseFamilyNames)} ${randomItem(vietnameseMiddleNames)} ${randomItem(vietnameseGivenNames)}`;
+}
+
+function formatVietnamesePhone(value){
+  const digits = String(value).replace(/\D/g, "").slice(0, 10);
+  return [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7, 10)]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function generateVietnamesePhone(){
+  const mobileSecondDigit = randomItem(["3", "5", "7", "8", "9"]);
+  const remainingDigits = String(randomInteger(0, 99999999)).padStart(8, "0");
+  return formatVietnamesePhone(`0${mobileSecondDigit}${remainingDigits}`);
+}
+
+function generateDriverLicenseNumber(){
+  return String(randomInteger(0, 999999999999)).padStart(12, "0");
+}
+
+function generateUnusedDriverLicense(excludedLicense){
+  for(let attempt = 0; attempt < 100; attempt += 1){
+    const licenseNumber = generateDriverLicenseNumber();
+    if(licenseNumber !== excludedLicense && !Store.isLicenseTaken(licenseNumber, null)){
+      return licenseNumber;
+    }
+  }
+  return null;
+}
+
+function generateFutureExpiryDate(){
+  const expiry = new Date();
+  expiry.setHours(0, 0, 0, 0);
+  expiry.setDate(expiry.getDate() + randomInteger(365, 365 * 5));
+  return formatDateForInput(expiry);
+}
+
+function autoFillDriverDetails(){
+  const licenseNumber = generateUnusedDriverLicense(licenseNumberInput.value.trim().toUpperCase());
+  if(!licenseNumber) return false;
+
+  const branches = Array.from(branchInput.options)
+    .map(function(option){ return option.value; })
+    .filter(Boolean);
+
+  nameInput.value = generateVietnameseName();
+  phoneInput.value = generateVietnamesePhone();
+  licenseClassInput.value = randomItem(["B", "C1", "C", "CE"]);
+  licenseNumberInput.value = licenseNumber;
+  licenseExpiryInput.value = generateFutureExpiryDate();
+  branchInput.value = randomItem(branches);
+  clearDriverFormErrors();
+  return true;
 }
  
 function openDriverModal(driverId){
   driverForm.reset();
   clearDriverFormErrors();
+  licenseExpiryInput.min = tomorrowDateString();
  
   if(driverId){
     const driver = Store.getDriver(driverId);
@@ -97,12 +197,15 @@ function openDriverModal(driverId){
     editingDriverIdInput.value = driverId;
     nameInput.value = driver.name;
     phoneInput.value = driver.phone;
+    licenseClassInput.value = driver.licenseClass;
     licenseNumberInput.value = driver.licenseNumber;
     licenseExpiryInput.value = driver.licenseExpiry;
     branchInput.value = driver.branch;
+    autoFillDriverButton.hidden = true;
   } else {
     document.getElementById("driverModalTitle").textContent = "Add driver";
     editingDriverIdInput.value = "";
+    autoFillDriverButton.hidden = false;
   }
  
   driverModal.classList.add("show");
@@ -117,6 +220,22 @@ document.getElementById("addDriverButton").addEventListener("click", function(){
 });
 document.getElementById("closeDriverModal").addEventListener("click", closeDriverModal);
 document.getElementById("cancelDriverModal").addEventListener("click", closeDriverModal);
+
+autoFillDriverButton.addEventListener("click", function(){
+  if(!autoFillDriverDetails()){
+    showToast("Could not generate an unused license number. Try again.", false);
+    return;
+  }
+  showToast("Driver details auto-filled. Click again for another option.", true);
+});
+
+phoneInput.addEventListener("input", function(){
+  phoneInput.value = formatVietnamesePhone(phoneInput.value);
+});
+
+licenseNumberInput.addEventListener("input", function(){
+  licenseNumberInput.value = licenseNumberInput.value.replace(/\D/g, "").slice(0, 12);
+});
  
 driverForm.addEventListener("submit", function(event){
   event.preventDefault();
@@ -129,9 +248,27 @@ driverForm.addEventListener("submit", function(event){
     document.getElementById("field_name").classList.add("has-error");
     isValid = false;
   }
-  if(!Validate.required(phoneInput.value) || !Validate.phone(phoneInput.value)){
+  if(!Validate.required(phoneInput.value) || !Validate.driverPhone(phoneInput.value)){
     document.getElementById("field_phone").classList.add("has-error");
     isValid = false;
+  }
+  if(!Validate.required(licenseClassInput.value)){
+    document.getElementById("field_licenseClass").classList.add("has-error");
+    isValid = false;
+  }
+  if(editingId){
+    const existingDriver = Store.getDriver(editingId);
+    const assignedVehicle = existingDriver && existingDriver.assignedVehicle
+      ? Store.getVehicle(existingDriver.assignedVehicle)
+      : null;
+    if(assignedVehicle && !Store.canDriverOperateVehicle(
+      { licenseClass: licenseClassInput.value },
+      assignedVehicle
+    )){
+      licenseClassError.textContent = `This assigned ${assignedVehicle.type} requires ${Store.getPossibleLicenseClasses(assignedVehicle.type).join(" or ")}.`;
+      document.getElementById("field_licenseClass").classList.add("has-error");
+      isValid = false;
+    }
   }
   if(!Validate.required(licenseNumberInput.value) ||
      !Validate.licenseNumber(licenseNumberInput.value) ||
@@ -139,7 +276,7 @@ driverForm.addEventListener("submit", function(event){
     document.getElementById("field_license").classList.add("has-error");
     isValid = false;
   }
-  if(!Validate.required(licenseExpiryInput.value) || !Validate.notExpired(licenseExpiryInput.value)){
+  if(!Validate.required(licenseExpiryInput.value) || !Validate.futureDate(licenseExpiryInput.value)){
     document.getElementById("field_expiry").classList.add("has-error");
     isValid = false;
   }
@@ -153,6 +290,7 @@ driverForm.addEventListener("submit", function(event){
   const driverData = {
     name: nameInput.value.trim(),
     phone: phoneInput.value.trim(),
+    licenseClass: licenseClassInput.value,
     licenseNumber: licenseNumberInput.value.trim(),
     licenseExpiry: licenseExpiryInput.value,
     branch: branchInput.value

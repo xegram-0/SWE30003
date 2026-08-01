@@ -2,12 +2,12 @@
   "customers": [
     {
       "id": "CU-3001",
-      "name": "Customer One",
+      "name": "Customer1",
       "role": "Customer",
       "email": "customer1@smartfm.test",
       "phone": "0900 000 001",
       "username": "customer1",
-      "password": "Customer@123",
+      "password": "qwerasdf",
       "failedAttempts": 0,
       "locked": false,
       "preferences": {
@@ -38,9 +38,12 @@
       "paymentMethod": "Cash",
       "notes": "Handle with care. Call before arriving.",
       "estimatedFee": 70000,
-      "status": "Pending Payment",
-      "paymentStatus": "Unpaid",
-      "createdAt": "2026-08-01T08:28:36.183375Z"
+      "status": "Paid",
+      "paymentStatus": "Paid",
+      "createdAt": "2026-08-01T08:28:36.183375Z",
+      "paymentReference": "TX-6829",
+      "paidAt": "2026-08-01T10:12:45.522Z",
+      "paymentNote": "Cash payment recorded"
     },
     {
       "id": "OR-2908",
@@ -59,12 +62,15 @@
       "packageDescription": "Prototype demo parcel with documents and small accessories.",
       "weightKg": 3.5,
       "serviceType": "Express",
-      "paymentMethod": "Cash",
+      "paymentMethod": "Card",
       "notes": "Handle with care. Call before arriving.",
       "estimatedFee": 70000,
-      "status": "Pending Payment",
-      "paymentStatus": "Unpaid",
-      "createdAt": "2026-07-29T12:43:07.510511Z"
+      "status": "Paid",
+      "paymentStatus": "Paid",
+      "createdAt": "2026-07-29T12:43:07.510511Z",
+      "paymentReference": "TX-4921",
+      "paidAt": "2026-08-01T10:13:09.565Z",
+      "paymentNote": "Card payment approved for nhh"
     },
     {
       "id": "OR-2052",

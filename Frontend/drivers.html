@@ -33,7 +33,7 @@
       <table>
         <thead>
           <tr>
-            <th>Driver</th><th>Phone</th><th>License No.</th><th>License Expiry</th>
+            <th>Driver</th><th>Phone</th><th>Class</th><th>License No.</th><th>License Expiry</th>
             <th>Branch</th><th>Status</th><th>Vehicle</th><th></th>
           </tr>
         </thead>
@@ -56,27 +56,43 @@
  
         <div class="field" id="field_name">
           <label for="name">Full name</label>
-          <input type="text" id="name" placeholder="e.g. Pham Van Hung">
+          <div class="input-with-action">
+            <input type="text" id="name" placeholder="e.g. Nguyễn Văn Hùng">
+            <button type="button" class="btn btn-outline" id="autoFillDriverButton">Auto-fill all</button>
+          </div>
           <div class="error-text">Name is required.</div>
         </div>
  
         <div class="field" id="field_phone">
           <label for="phone">Phone number</label>
-          <input type="text" id="phone" placeholder="e.g. 0938 112 004">
-          <div class="error-text">Enter a valid phone number.</div>
+          <input type="text" id="phone" inputmode="numeric" maxlength="12" placeholder="e.g. 0938 112 004">
+          <div class="field-hint">Ten digits beginning with 0, displayed as 0000 000 000.</div>
+          <div class="error-text">Enter a valid Vietnamese phone number.</div>
         </div>
  
         <div class="field-row">
+          <div class="field" id="field_licenseClass">
+            <label for="licenseClass">Licence class</label>
+            <select id="licenseClass">
+              <option value="">Select class...</option>
+              <option>B</option>
+              <option>C1</option>
+              <option>C</option>
+              <option>CE</option>
+            </select>
+            <div class="error-text" id="licenseClassError">Select a licence class.</div>
+          </div>
           <div class="field" id="field_license">
-            <label for="licenseNumber">Driver license number</label>
-            <input type="text" id="licenseNumber" placeholder="e.g. B2-778214">
-            <div class="error-text">Enter a valid, unused license number.</div>
+            <label for="licenseNumber">Licence number</label>
+            <input type="text" id="licenseNumber" inputmode="numeric" maxlength="12" placeholder="e.g. 790123456789">
+            <div class="error-text">Enter an unused 12-digit licence number.</div>
           </div>
-          <div class="field" id="field_expiry">
-            <label for="licenseExpiry">License expiry date</label>
-            <input type="date" id="licenseExpiry">
-            <div class="error-text">License must not be expired.</div>
-          </div>
+        </div>
+
+        <div class="field" id="field_expiry">
+          <label for="licenseExpiry">Licence expiry date</label>
+          <input type="date" id="licenseExpiry">
+          <div class="error-text">Expiry date must be later than today.</div>
         </div>
  
         <div class="field" id="field_branch">

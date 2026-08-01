@@ -21,7 +21,7 @@
     </div>
  
     <div class="toolbar">
-      <input type="text" id="searchInput" placeholder="Search plate, type or branch...">
+      <input type="text" id="searchInput" placeholder="Search plate, type, size or branch...">
       <select id="statusFilter">
         <option value="">All statuses</option>
         <option value="Available">Available</option>
@@ -34,7 +34,7 @@
       <table>
         <thead>
           <tr>
-            <th>Plate</th><th>Type</th><th>Manufacturer</th><th>Capacity</th>
+            <th>Plate</th><th>Type</th><th>Size</th><th>Manufacturer</th><th>Payload</th>
             <th>Branch</th><th>Status</th><th>Driver</th><th></th>
           </tr>
         </thead>
@@ -57,8 +57,19 @@
  
         <div class="field" id="field_plate">
           <label for="plate">License plate</label>
-          <input type="text" id="plate" placeholder="e.g. 60A-102.55">
-          <div class="error-text">Enter a valid, unused plate (e.g. 51C-889.21).</div>
+          <div class="input-with-action">
+            <input
+              type="text"
+              id="plate"
+              maxlength="10"
+              autocomplete="off"
+              placeholder="e.g. 60A-102.55"
+              aria-describedby="plateFormat plateError"
+            >
+            <button type="button" class="btn btn-outline" id="autoFillPlateButton">Auto-fill all</button>
+          </div>
+          <div class="field-hint" id="plateFormat">Format: 10A-0000 or 99Z-999.99.</div>
+          <div class="error-text" id="plateError">Enter a valid, unused plate in the shown format.</div>
         </div>
  
         <div class="field-row">
@@ -73,16 +84,45 @@
             </select>
             <div class="error-text">Vehicle type is required.</div>
           </div>
-          <div class="field" id="field_capacity">
-            <label for="capacity">Capacity (tons)</label>
-            <input type="number" id="capacity" step="0.1" min="0" placeholder="e.g. 5">
-            <div class="error-text">Enter a number greater than 0.</div>
+          <div class="field" id="field_size">
+            <label for="size">Size</label>
+            <select id="size">
+              <option value="">Select type first...</option>
+            </select>
+            <div class="error-text">Select a size for this vehicle type.</div>
           </div>
+        </div>
+
+        <div class="field" id="field_capacity">
+          <label for="capacity">Payload (kg)</label>
+          <input type="number" id="capacity" step="50" min="0" placeholder="Select type and size first">
+          <div class="field-hint" id="payloadRange">Select a vehicle type and size to see its payload range.</div>
+          <div class="error-text">Enter a payload within the selected size range.</div>
         </div>
  
         <div class="field" id="field_manufacturer">
           <label for="manufacturer">Manufacturer</label>
-          <input type="text" id="manufacturer" placeholder="e.g. Hino">
+          <select id="manufacturer">
+            <option value="">Select manufacturer...</option>
+            <option>THACO</option>
+            <option>Isuzu</option>
+            <option>Hino</option>
+            <option>Hyundai</option>
+            <option>Kia</option>
+            <option>Mitsubishi Fuso</option>
+            <option>Foton</option>
+            <option>IVECO</option>
+            <option>Sinotruk/Howo</option>
+            <option>Dongfeng</option>
+            <option>JAC</option>
+            <option>UD Trucks</option>
+            <option>Daewoo Trucks</option>
+            <option>Toyota</option>
+            <option>Ford</option>
+            <option>Suzuki</option>
+            <option>VinFast</option>
+            <option>Other</option>
+          </select>
           <div class="error-text">Manufacturer is required.</div>
         </div>
  
@@ -126,7 +166,7 @@
       <div class="field" id="field_driverSelect">
         <label for="driverSelect">Available driver</label>
         <select id="driverSelect"></select>
-        <div class="error-text">No available drivers to assign.</div>
+        <div class="error-text" id="driverSelectError">No available drivers with a compatible licence class.</div>
       </div>
     </div>
     <div class="modal-footer">

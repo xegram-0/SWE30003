@@ -1,7 +1,7 @@
 {
-  "name": "sqlite-orm-app",
+  "name": "smartfm-prototype",
   "version": "1.0.0",
-  "description": "Example Node.js app using Prisma ORM with SQLite",
+  "description": "SmartFM JavaScript API and static frontend server",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {

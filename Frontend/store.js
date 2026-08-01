@@ -12,6 +12,12 @@
 const STORAGE_KEY = "smartfm_data";
 const SESSION_KEY = "smartfm_session";
 const MAX_LOGIN_ATTEMPTS = 3;
+const VEHICLE_LICENSE_CLASSES = {
+  "Cargo Van": ["B", "C1"],
+  "Flatbed Truck": ["C1", "C"],
+  "Refrigerated Truck": ["C1", "C"],
+  "Container Truck": ["CE"]
+};
  
 // Starting data so the app is not empty on first run.
 //REMINDER: Do not create driver with expired licences and assigned to vehicle at the same time.Problem: unable to delete the driver or unassigned the said driver
@@ -61,7 +67,8 @@ function getDefaultData(){
         id: "DR-2001",
         name: "Pham Van Hung",
         phone: "0938 112 004",
-        licenseNumber: "B2-778214",
+        licenseClass: "C1",
+        licenseNumber: "790123456789",
         licenseExpiry: "2027-08-01",
         branch: "Bien Hoa Branch",
         status: "Assigned",
@@ -71,7 +78,8 @@ function getDefaultData(){
         id: "DR-2002",
         name: "Nguyen Thi Lan",
         phone: "0977 442 019",
-        licenseNumber: "C-556231",
+        licenseClass: "C",
+        licenseNumber: "790987654321",
         licenseExpiry: "2026-01-15",
         branch: "District 7 Branch",
         status: "Available",
@@ -82,6 +90,7 @@ function getDefaultData(){
       {
         plate: "51C-889.21",
         type: "Refrigerated Truck",
+        size: "Medium",
         manufacturer: "Hino",
         capacityTon: 5,
         branch: "District 7 Branch",
@@ -91,7 +100,8 @@ function getDefaultData(){
       {
         plate: "60A-102.55",
         type: "Cargo Van",
-        manufacturer: "Ford Transit",
+        size: "Medium",
+        manufacturer: "Ford",
         capacityTon: 1.5,
         branch: "Bien Hoa Branch",
         status: "Available",
@@ -100,6 +110,7 @@ function getDefaultData(){
       {
         plate: "51D-334.09",
         type: "Flatbed Truck",
+        size: "Medium",
         manufacturer: "Isuzu",
         capacityTon: 8,
         branch: "Bien Hoa Branch",
@@ -117,6 +128,25 @@ function normalizeData(data){
   if(!data.staff) data.staff = [];
   if(!data.drivers) data.drivers = [];
   if(!data.vehicles) data.vehicles = [];
+  data.drivers.forEach(function(driver){
+    const assignedVehicle = data.vehicles.find(function(vehicle){
+      return vehicle.plate === driver.assignedVehicle;
+    });
+    const compatibleClasses = assignedVehicle
+      ? VEHICLE_LICENSE_CLASSES[assignedVehicle.type]
+      : null;
+    const validClasses = ["B", "C1", "C", "CE"];
+    if(
+      !validClasses.includes(driver.licenseClass) ||
+      (compatibleClasses && !compatibleClasses.includes(driver.licenseClass))
+    ){
+      driver.licenseClass = compatibleClasses ? compatibleClasses[0] : "B";
+    }
+    if(!/^[0-9]{12}$/.test(driver.licenseNumber || "")){
+      const digits = String(driver.licenseNumber || "").replace(/\D/g, "");
+      driver.licenseNumber = digits.padStart(12, "0").slice(-12);
+    }
+  });
   return data;
 }
 
@@ -240,6 +270,14 @@ const Store = {
   },
  
   /* ================= VEHICLES ================= */
+
+  getPossibleLicenseClasses(vehicleType){
+    return [...(VEHICLE_LICENSE_CLASSES[vehicleType] || [])];
+  },
+
+  canDriverOperateVehicle(driver, vehicle){
+    return !!driver && !!vehicle && this.getPossibleLicenseClasses(vehicle.type).includes(driver.licenseClass);
+  },
  
   getVehicles(){
     return loadData().vehicles;
@@ -336,9 +374,9 @@ const Store = {
     today.setHours(0, 0, 0, 0);
 
     data.drivers.forEach(driver => {
-      const expiry = new Date(driver.licenseExpiry);
+      const expiry = new Date(`${driver.licenseExpiry}T00:00:00`);
 
-      if (expiry < today) {
+      if (expiry <= today) {
 
         // If assigned, free the vehicle
         if (driver.assignedVehicle) {
@@ -366,12 +404,12 @@ const Store = {
     const data = loadData();
     const vehicle = data.vehicles.find(v => v.plate === plate);
     const driver = data.drivers.find(d => d.id === driverId);
-    const expiredLicense = new Date(driver.licenseExpiry) < new Date();
-
-    
-  
     if(!vehicle || !driver) return { ok:false };
+    const expiredLicense = new Date(`${driver.licenseExpiry}T00:00:00`) <= new Date();
     if (expiredLicense) return { ok:false, reason:"license-expired" };
+    if(!this.canDriverOperateVehicle(driver, vehicle)){
+      return { ok:false, reason:"incompatible-license" };
+    }
     if(vehicle.status === "Maintenance") return { ok:false, reason:"vehicle-unavailable" };
     if(driver.status === "Assigned") return { ok:false, reason:"driver-unavailable" };
  
@@ -568,12 +606,15 @@ const Validate = {
   phone(value){
     return /^[0-9 ()+-]{8,15}$/.test(value.trim());
   },
+  driverPhone(value){
+    return /^0[35789][0-9]{2} [0-9]{3} [0-9]{3}$/.test(value.trim());
+  },
   plate(value){
-    // Expected format like: 51C-889.21
-    return /^[0-9]{2}[A-Za-z]-[0-9.]{4,8}$/.test(value.trim());
+    // Four serial digits have no dot; five have a dot after the first three.
+    return /^[1-9][0-9][A-Z]-(?:[0-9]{4}|[0-9]{3}\.[0-9]{2})$/.test(value.trim());
   },
   licenseNumber(value){
-    return /^[A-Za-z0-9-]{5,15}$/.test(value.trim());
+    return /^[0-9]{12}$/.test(value.trim());
   },
   email(value){
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -583,6 +624,12 @@ const Validate = {
     const today = new Date();
     today.setHours(0,0,0,0);
     return new Date(dateString) >= today;
+  },
+  futureDate(dateString){
+    if(!dateString) return false;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    return new Date(`${dateString}T00:00:00`) > today;
   },
   positiveNumber(value){
     const n = Number(value);

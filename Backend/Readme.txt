@@ -1,4 +1,12 @@
-To set up the server
-1 install all the dependencies: npm install
-2 create the database file: npx prisma migrate dev --name init
-3 install all dependencies for python: pip install -r requirements.txt --break-system-packages
+To set up and start the JavaScript server:
+
+1. Install dependencies: npm install
+2. Start the API and frontend server: npm start
+3. Open http://127.0.0.1:8000/customer-login.html
+
+The customer API stores prototype data in ../api_data.json.
+
+The Prisma operations inherited from index_bu.js remain exported by index.js. If
+you use those operations, initialize their SQLite schema with:
+
+  npm run migrate

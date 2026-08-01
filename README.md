@@ -4,21 +4,23 @@ This project is a prototype for a SmartFM-style delivery system. It includes:
 
 - a customer/client portal with registration, login, order creation, payment, order history, tracking, receipt, and profile/settings pages
 - a manager/admin prototype that still uses the existing localStorage-backed flow
-- a small Python API server for the customer-facing view
+- a small JavaScript API server for the customer-facing view
 
 ## Project structure
 
 - `Frontend/` — all HTML, CSS, and JavaScript for the prototype
-- `server.py` — lightweight Python server that serves the frontend and customer API
+- `Backend/index.js` — Node.js server that serves the frontend and customer API
 - `api_data.json` — JSON storage created by the API server for customer accounts and orders
 
 ## How to run
 
 1. Open a terminal in the project folder.
-2. Start the app:
+2. Install the backend dependencies and start the app:
 
    ```bash
-   python3 server.py
+   cd Backend
+   npm install
+   npm start
    ```
 
 3. Open the customer portal in your browser:
@@ -79,6 +81,6 @@ Some useful pages to open directly:
 
 ## Development notes
 
-- The API server is written with Python standard library modules only.
+- The API and static server are written in JavaScript using Node.js core modules.
 - The frontend customer pages load `customer-api.js` to talk to the server.
 - The manager pages continue to use the existing frontend store logic.
