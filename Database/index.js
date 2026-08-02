@@ -489,6 +489,7 @@ async function createDriver({ name, username, password }) {
   return prisma.driver.create({
     data: {
       name,
+      ...(status && { status }),
       credential: { create: { username, password } },
     },
     include: { credential: true },
@@ -596,7 +597,7 @@ async function deleteCustomer(id) {
 
 async function createShipment({ driverId, orderManagerId, vehicleId }) {
   return prisma.shipment.create({
-    data: { driverId, orderManagerId, vehicleId },
+    data: { driverId, orderManagerId, vehicleId,  ...(status && { status }) },
     include: { driver: true, orderManager: true, vehicle: true },
   });
 }
@@ -624,7 +625,7 @@ async function deleteShipment(id) {
 
 async function createOrder({ customerId, shipmentId }) {
   return prisma.order.create({
-    data: { customerId, shipmentId },
+    data: { customerId, shipmentId,  ...(status && { status })  },
     include: { customer: true, shipment: true },
   });
 }
@@ -658,6 +659,24 @@ async function updateOrder(id, data) {
 
 async function deleteOrder(id) {
   return prisma.order.delete({ where: { id } });
+}
+async function getVehicle(id) {
+  return prisma.vehicle.findUnique({
+    where: { id },
+    include: { driver: true, shipment: true },
+  });
+}
+ 
+async function getAllVehicles() {
+  return prisma.vehicle.findMany({ include: { driver: true, shipment: true } });
+}
+ 
+async function updateVehicle(id, data) {
+  return prisma.vehicle.update({ where: { id }, data });
+}
+ 
+async function deleteVehicle(id) {
+  return prisma.vehicle.delete({ where: { id } });
 }
 
 async function closePrisma() {
@@ -696,6 +715,12 @@ module.exports = {
   getAllOrders,
   updateOrder,
   deleteOrder,
+  createVehicle,
+  getVehicle,
+  getAllVehicles,
+  updateVehicle,
+  deleteVehicle,
+
 };
 
 if (require.main === module) {
