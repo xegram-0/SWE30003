@@ -1,4 +1,4 @@
-/* Builds the sidebar for manager.html / vehicles.html / drivers.html
+/* Builds the sidebar for manager-dashboard.html / manager-vehicles.html / manager-drivers.html
    so the markup only lives in one place. Each page just needs:
      <div id="sidebar"></div>
    and must set window.currentPage to "dashboard" | "vehicles" | "drivers"
@@ -6,12 +6,12 @@
  
 function renderSidebar(){
   const user = Store.requireLogin();
-  if(!user) return; // requireLogin() already redirected to index.html
+  if(!user) return; // requireLogin() already redirected to manager-login.html
  
   const links = [
-    { key: "dashboard", href: "manager.html", label: "Dashboard" },
-    { key: "vehicles", href: "vehicles.html", label: "Vehicle Management" },
-    { key: "drivers", href: "drivers.html", label: "Driver Management" }
+    { key: "dashboard", href: "manager-dashboard.html", label: "Dashboard" },
+    { key: "vehicles", href: "manager-vehicles.html", label: "Vehicle Management" },
+    { key: "drivers", href: "manager-drivers.html", label: "Driver Management" }
   ];
  
   const linksHtml = links.map(link => {
@@ -31,7 +31,7 @@ function renderSidebar(){
  
   document.getElementById("logoutButton").addEventListener("click", function(){
     Store.logout();
-    window.location.href = "index.html";
+    window.location.href = "manager-login.html";
   });
 }
  

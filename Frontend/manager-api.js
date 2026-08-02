@@ -69,7 +69,7 @@ const ManagerApi = (() => {
     requireLogin() {
       const session = getSession();
       if (!session || !session.token) {
-        window.location.href = "index.html";
+        window.location.href = "manager-login.html";
         return null;
       }
       return session.manager;

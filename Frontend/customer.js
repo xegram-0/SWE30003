@@ -3,7 +3,7 @@
   if(!user) return;
 
   if(user.role !== "Customer"){
-    window.location.href = "index.html";
+    window.location.href = "manager-login.html";
     return;
   }
 
