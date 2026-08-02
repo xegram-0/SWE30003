@@ -28,6 +28,21 @@ export class PaymentStrategy {
         throw new Error("Unknow payment type");
     }
 } //i hate js
+export class Receipt {
+//factory pattern 
+    static createReceipt(invoice) {
+        if(invoice.status != InvoiceStatus.PAID){
+            throw new Error("Cannot generate receipt for current status invoice");
+        }
+        return new Receipt(invoice);
+    }
+// receipt simplify to be separate from invoice 
+    constructor(invoice) {
+        this.invoice = invoice;
+        this.amount = invoice.amount;
+        this.paidAt = Date.now();
+    }
+}
 
 export class Invoice {
 // multi invoice -> multi order structure

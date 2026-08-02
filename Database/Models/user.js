@@ -8,6 +8,15 @@ export class Account{
     static createIdenity({name,password,email}){
         return new User(name,password,email);
     }
+    updatePassword(password){
+        this.#password = password;
+    }
+    updateEmail(email){
+        this.#email = email;
+    }
+    updateName(name){
+        this.name = name;
+    }
     constructor(name,password,email){
         this.#uuid = User.generateUUID();
         this.name = name;
