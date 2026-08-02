@@ -5,8 +5,8 @@ export const DriverStatus = Object.freeze({
     BUSY: "BUSY",
 });
 export class Account{
-    static createIdenity({name,password,email}){
-        return new User(name,password,email);
+    static createIdenity({name,password,email,phone}){
+        return new Account(name,password,email,phone);
     }
     updatePassword(password){
         this.#password = password;
@@ -17,17 +17,21 @@ export class Account{
     updateName(name){
         this.name = name;
     }
-    constructor(name,password,email){
+    updatePhone(phone){
+        this.#phone = phone;
+    }
+    constructor(name,password,email,phone){
         this.#uuid = User.generateUUID();
         this.name = name;
+        this.#phone = phone;
         this.#password = password;
         this.#email = email;
     }
 }
 // access field should be customer.idenity.id as customer aggregate from Account same for StaffAccount
 class Customer{
-    static create({name,password,email}){
-        const idenity = Account.createIdenity({name,password,email});
+    static create({name,password,email,phone}){
+        const idenity = Account.createIdenity({name,password,email,phone});
         return new Customer(idenity);
     }
     placeorder(description,amount){
@@ -47,13 +51,16 @@ class Customer{
 class StaffAccount{
     static create({name,password,email}){
         const idenity = Account.createIdenity({name,password,email});
-        return new StaffAccount(idenity);
+        return new this(idenity); // this could make Manager.create() 
     }
     constructor(idenity){
         this.idenity = idenity; 
     }
 }
 export class Manager extends StaffAccount{
+    constructor(idenity) {
+        super(idenity);
+    }
     //approve user suggest order
     ApproveOrder(order){
         order.UpdateOrderStatus(OrderStatus.CONFIRMED);
@@ -119,8 +126,8 @@ export class Driver extends StaffAccount {
     UpdateDriverStatus(status) {
         this.status = status;
     }
-    constructor(name, email, password, licenseNumber) {
-        super(name, email, password);
+    constructor(idenity, licenseNumber) {
+        super(idenity);
         this.status = DriverStatus.AVAILABLE;
         this.licenseNumber = licenseNumber;
     }
