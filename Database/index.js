@@ -660,6 +660,13 @@ async function updateOrder(id, data) {
 async function deleteOrder(id) {
   return prisma.order.delete({ where: { id } });
 }
+
+async function createVehicle({ driverId, status }) {
+  return prisma.vehicle.create({
+    data: { driverId, ...(status && { status }) },
+    include: { driver: true },
+  });
+}
 async function getVehicle(id) {
   return prisma.vehicle.findUnique({
     where: { id },
