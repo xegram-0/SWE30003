@@ -2,7 +2,7 @@
  
 // If already logged in, skip straight to the dashboard.
 if(Store.getLoggedInUser()){
-  window.location.href = "manager.html";
+  window.location.href = "manager-dashboard.html";
 }
  
 const loginForm = document.getElementById("loginForm");
@@ -47,7 +47,7 @@ loginForm.addEventListener("submit", function(event){
  
   if(result.ok){
     Store.loginAs(result.user);
-    window.location.href = "manager.html";
+    window.location.href = "manager-dashboard.html";
     return;
   }
  
