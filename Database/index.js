@@ -722,7 +722,7 @@ module.exports = {
   getAllOrders,
   updateOrder,
   deleteOrder,
-  // createVehicle,
+  createVehicle,
   getVehicle,
   getAllVehicles,
   updateVehicle,
