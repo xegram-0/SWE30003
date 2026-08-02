@@ -432,7 +432,7 @@ function serveStatic(response, pathname, method) {
     response.end("Bad request");
     return;
   }
-  if (requestPath === "/") requestPath = "/index.html";
+  if (requestPath === "/") requestPath = "/manager-login.html";
 
   const candidate = path.resolve(FRONTEND_DIR, `.${requestPath}`);
   const isInsideFrontend =
@@ -715,7 +715,7 @@ module.exports = {
   getAllOrders,
   updateOrder,
   deleteOrder,
-  createVehicle,
+  // createVehicle,
   getVehicle,
   getAllVehicles,
   updateVehicle,
