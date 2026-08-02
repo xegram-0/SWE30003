@@ -9,6 +9,7 @@ const badgeClassByStatus = {
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
 const driverRows = document.getElementById("driverRows");
+
  
 function isLicenseExpired(dateString){
   const today = new Date();
@@ -86,7 +87,8 @@ const licenseClassError = document.getElementById("licenseClassError");
 const licenseNumberInput = document.getElementById("licenseNumber");
 const licenseExpiryInput = document.getElementById("licenseExpiry");
 const branchInput = document.getElementById("branch");
- 
+const statusInput = document.getElementById("status");
+
 function clearDriverFormErrors(){
   ["field_name", "field_phone", "field_licenseClass", "field_license", "field_expiry", "field_branch"].forEach(function(id){
     document.getElementById(id).classList.remove("has-error");
@@ -201,11 +203,17 @@ function openDriverModal(driverId){
     licenseNumberInput.value = driver.licenseNumber;
     licenseExpiryInput.value = driver.licenseExpiry;
     branchInput.value = driver.branch;
+    statusInput.value = driver.status;
+
+    // Can't manually change status while assigned
+    statusInput.disabled = driver.assignedVehicle !== null;
     autoFillDriverButton.hidden = true;
   } else {
     document.getElementById("driverModalTitle").textContent = "Add driver";
     editingDriverIdInput.value = "";
     autoFillDriverButton.hidden = false;
+    statusInput.value = "Available";
+    statusInput.disabled = false;
   }
  
   driverModal.classList.add("show");
@@ -293,14 +301,22 @@ driverForm.addEventListener("submit", function(event){
     licenseClass: licenseClassInput.value,
     licenseNumber: licenseNumberInput.value.trim(),
     licenseExpiry: licenseExpiryInput.value,
-    branch: branchInput.value
+    branch: branchInput.value,
+    status: statusInput.value
   };
  
   if(editingId){
+    // Prevent changing status for assigned drivers
+    const existingDriver = Store.getDriver(editingId);
+
+    if (existingDriver.assignedVehicle) {
+    driverData.status = "Assigned";
+    }
+
     Store.editDriver(editingId, driverData);
     showToast("Driver updated.", true);
   } else {
-    driverData.status = "Available";
+    driverData.status = statusInput.value || "Available"; 
     driverData.assignedVehicle = null;
     Store.addDriver(driverData);
     showToast("Driver registered.", true);
