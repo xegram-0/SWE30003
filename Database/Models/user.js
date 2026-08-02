@@ -21,8 +21,15 @@ class Customer{
         const idenity = Account.createIdenity({name,password,email});
         return new Customer(idenity);
     }
-    placeorder(description){
-        return Order.create(this,description);
+    placeorder(description,amount){
+        return Order.create(this,description,amount);
+    }
+    makepayment(invoice,strategy){
+        if(invoice.order.status != OrderStatus.CONFIRMED){
+            console.log('Cannot perform payment');
+            return false;
+        }
+        invoice.pay(strategy);
     }
     constructor(idenity){
         this.idenity = idenity; 

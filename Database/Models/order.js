@@ -14,18 +14,20 @@ export const Branches = Object.freeze({
 })
 export class Order{
     #orderId
-    static createOrder(customer,description){
-        return new Order(customer,description);
+    static createOrder(customer,description,amount){
+        return new Order(customer,description,amount);
     }
     UpdateOrderStatus(status) {
         this.status = status;
     }
-    constructor(description,customer){
+    // order own amount rest pass amount around 
+    constructor(description,customer,amount){
         this.#orderId = randomUUID();
         this.createdAt = Date.now();
         this.status = OrderStatus.PENDING;
         this.description = description;
         this.customer = customer;
+        this.amount = amount;
     }
 }
 export class Shipment{

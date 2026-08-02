@@ -1,9 +1,9 @@
-import { PaymentStrategy } from "./PaymentStrategy.js";
+import { PaymentStrategy , Invoice } from "./payment.js";
 
 export class CardPaymentStrategy extends PaymentStrategy {
 
-    pay(amount) {
-        console.log(`Paid ${amount} by card.`);
+    pay(invoice) {
+        console.log(`Paid ${invoice.order.amount} by card.`);
         return true;
     }
 
@@ -11,8 +11,8 @@ export class CardPaymentStrategy extends PaymentStrategy {
 
 export class CashPaymentStrategy extends PaymentStrategy {
 
-    pay(amount) {
-        console.log(`Paid ${amount} by cash.`);
+    pay(invoice) {
+        console.log(`Paid ${invoice.order.amount} by cash.`);
         return true;
     }
 
