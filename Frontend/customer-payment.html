@@ -8,8 +8,8 @@
 </head>
 <body>
 
-<div class="auth-page payment-page">
-  <section class="auth-card card payment-workspace">
+<main class="auth-page payment-page customer-page">
+  <section class="auth-card card payment-workspace customer-workspace">
     <div class="page-header" style="margin-bottom: 18px;">
       <div>
         <h2>Make a payment</h2>
@@ -20,7 +20,7 @@
 
     <div id="emptyState" class="payment-empty" style="display:none;">
       <strong>No unpaid orders right now.</strong>
-      <p class="mt-0">Create a new order first, then return here to settle payment.</p>
+      <p class="mt-0">Create a shipment first, then return here to settle payment.</p>
       <div class="order-actions">
         <a class="btn btn-outline" href="customer.html">Back to portal</a>
       </div>
@@ -42,7 +42,7 @@
           <p id="orderSubtitle" class="small text-muted">Select an order from the list to continue.</p>
 
           <div class="summary-box">
-            <div class="summary-row"><span>Pickup</span><strong id="pickupSummary">-</strong></div>
+            <div class="summary-row"><span>Submitted</span><strong id="pickupSummary">-</strong></div>
             <div class="summary-row"><span>Delivery</span><strong id="deliverySummary">-</strong></div>
             <div class="summary-row"><span>Service</span><strong id="serviceSummary">-</strong></div>
             <div class="summary-row"><span>Status</span><strong id="statusSummary">-</strong></div>
@@ -58,6 +58,13 @@
           </div>
 
           <div id="cardFields" class="payment-fields">
+            <div class="payment-card-tools">
+              <div>
+                <strong>Card details</strong>
+                <span>Use demo details to test the prototype checkout.</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-small" id="autofillCardButton">Autofill demo card</button>
+            </div>
             <div class="field" id="field_cardName">
               <label for="cardName">Cardholder name</label>
               <input type="text" id="cardName" placeholder="Name on card">
@@ -82,7 +89,7 @@
             </div>
           </div>
 
-          <div class="field">
+          <div class="field" id="paymentNoteField">
             <label for="paymentNote">Payment note</label>
             <textarea id="paymentNote" placeholder="Optional note for this transaction"></textarea>
           </div>
@@ -91,18 +98,41 @@
             <button type="button" class="btn btn-primary" id="payButton">Confirm payment</button>
           </div>
 
-          <div id="receiptBox" class="receipt-box" style="display:none;">
-            <h4>Receipt</h4>
-            <div class="receipt-code" id="receiptCode">-</div>
-            <p id="receiptText" class="small text-muted"></p>
-            <div class="order-actions">
-              <a class="btn btn-outline" id="viewReceiptButton" href="customer-receipt.html">View receipt</a>
+          <div id="receiptBox" class="payment-result payment-result-success" style="display:none;" aria-live="polite">
+            <div class="payment-result-icon">✓</div>
+            <div class="payment-result-content">
+              <span class="payment-result-eyebrow">Payment complete</span>
+              <h3>Payment successful</h3>
+              <p id="receiptText"></p>
+              <div class="payment-result-reference">
+                <span>Receipt reference</span>
+                <strong id="receiptCode">-</strong>
+              </div>
+              <div class="payment-result-actions">
+                <a class="btn btn-primary" id="viewReceiptButton" href="customer-receipt.html">View receipt</a>
+                <a class="btn btn-outline" href="customer-order.html">Create another order</a>
+                <a class="btn btn-outline" href="customer-history.html">Order history</a>
+              </div>
+            </div>
+          </div>
+
+          <div id="paymentFailureBox" class="payment-result payment-result-failure" style="display:none;" aria-live="assertive">
+            <div class="payment-result-icon">!</div>
+            <div class="payment-result-content">
+              <span class="payment-result-eyebrow">Payment incomplete</span>
+              <h3>Payment failed</h3>
+              <p id="paymentFailureText">The payment could not be completed. Your order remains unpaid.</p>
+              <div class="payment-result-actions">
+                <button type="button" class="btn btn-danger" id="retryPaymentButton">Try payment again</button>
+                <a class="btn btn-outline" href="customer-history.html">Order history</a>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
+</main>
 
 <script src="store.js"></script>
 <script src="customer-api.js"></script>

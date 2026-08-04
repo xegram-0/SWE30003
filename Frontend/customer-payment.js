@@ -23,14 +23,20 @@
   const serviceSummaryEl = document.getElementById("serviceSummary");
   const statusSummaryEl = document.getElementById("statusSummary");
   const payButton = document.getElementById("payButton");
+  const paymentAction = payButton.closest(".order-actions");
   const paymentNoteInput = document.getElementById("paymentNote");
+  const paymentNoteField = document.getElementById("paymentNoteField");
   const cardFields = document.getElementById("cardFields");
   const cashOption = document.getElementById("cashOption");
   const cardOption = document.getElementById("cardOption");
+  const autofillCardButton = document.getElementById("autofillCardButton");
   const receiptBox = document.getElementById("receiptBox");
   const receiptCode = document.getElementById("receiptCode");
   const receiptText = document.getElementById("receiptText");
   const viewReceiptButton = document.getElementById("viewReceiptButton");
+  const paymentFailureBox = document.getElementById("paymentFailureBox");
+  const paymentFailureText = document.getElementById("paymentFailureText");
+  const retryPaymentButton = document.getElementById("retryPaymentButton");
 
   const cardNameInput = document.getElementById("cardName");
   const cardNumberInput = document.getElementById("cardNumber");
@@ -63,6 +69,17 @@
     Object.values(fieldMap).forEach(function(field){
       field.classList.remove("has-error");
     });
+  }
+
+  function hidePaymentFailure(){
+    paymentFailureBox.style.display = "none";
+  }
+
+  function showPaymentFailure(message){
+    receiptBox.style.display = "none";
+    paymentFailureText.textContent = message;
+    paymentFailureBox.style.display = "grid";
+    paymentFailureBox.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function setCardError(fieldKey){
@@ -102,6 +119,12 @@
     return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   }
 
+  function demoExpiry(){
+    const date = new Date();
+    date.setFullYear(date.getFullYear() + 2);
+    return `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getFullYear()).slice(-2)}`;
+  }
+
   function parseExpiry(value){
     const cleaned = String(value || "").trim();
     const match = cleaned.match(/^(\d{2})\/?(\d{2})$/);
@@ -138,6 +161,7 @@
     if(method === "Cash"){
       clearCardErrors();
     }
+    hidePaymentFailure();
     if(selectedOrder && selectedOrder.paymentStatus !== "Paid"){
       serviceSummaryEl.textContent = `${selectedOrder.serviceType} • ${selectedMethod}`;
     }
@@ -151,13 +175,29 @@
     cardExpiryInput.value = formatExpiry(cardExpiryInput.value);
   });
 
+  autofillCardButton.addEventListener("click", function(){
+    cardNameInput.value = customer.name || user.name || "Customer One";
+    cardNumberInput.value = "4242 4242 4242 4242";
+    cardExpiryInput.value = demoExpiry();
+    cardCvvInput.value = "123";
+    clearCardErrors();
+    hideAlert();
+    hidePaymentFailure();
+  });
+
+  retryPaymentButton.addEventListener("click", function(){
+    hidePaymentFailure();
+    hideAlert();
+    payButton.focus();
+  });
+
   function updateOrderDetails(){
     if(!selectedOrder) return;
 
     customerNameEl.textContent = customer ? customer.name : user.name;
     customerIdEl.textContent = customer ? customer.id : user.id;
     amountDueEl.textContent = selectedOrder.paymentStatus === "Paid" ? "0 VND" : formatMoney(selectedOrder.estimatedFee);
-    pickupSummaryEl.textContent = `${selectedOrder.pickupName} • ${formatDate(selectedOrder.pickupDate)}`;
+    pickupSummaryEl.textContent = `${selectedOrder.pickupName} • ${formatDate(selectedOrder.submittedAt || selectedOrder.createdAt)}`;
     deliverySummaryEl.textContent = selectedOrder.deliveryAddress;
     serviceSummaryEl.textContent = `${selectedOrder.serviceType} • ${selectedOrder.paymentStatus === "Paid" ? selectedOrder.paymentMethod : selectedMethod}`;
     statusSummaryEl.textContent = selectedOrder.paymentStatus;
@@ -169,6 +209,8 @@
 
     const isPaid = selectedOrder.paymentStatus === "Paid";
     payButton.disabled = isPaid;
+    paymentAction.style.display = isPaid ? "none" : "flex";
+    paymentNoteField.style.display = isPaid ? "none" : "block";
     cashOption.style.display = isPaid ? "none" : "block";
     cardOption.style.display = isPaid ? "none" : "block";
     cardNameInput.disabled = isPaid;
@@ -186,12 +228,14 @@
     }
 
     if(isPaid){
-      receiptBox.style.display = "block";
+      hidePaymentFailure();
+      receiptBox.style.display = "grid";
       receiptCode.textContent = selectedOrder.paymentReference || "-";
       receiptText.textContent = `Paid on ${selectedOrder.paidAt ? new Date(selectedOrder.paidAt).toLocaleString() : "unknown date"}.`;
       viewReceiptButton.href = `customer-receipt.html?order=${encodeURIComponent(selectedOrder.id)}`;
     } else {
       receiptBox.style.display = "none";
+      hidePaymentFailure();
       receiptCode.textContent = "";
       receiptText.textContent = "";
     }
@@ -257,9 +301,11 @@
     }
 
     hideAlert();
+    hidePaymentFailure();
 
     if(selectedMethod === "Card" && !validateCardDetails()){
       showAlert("Please fix the highlighted card details.");
+      showPaymentFailure("The card details were not accepted. Correct the highlighted fields or use the demo card autofill, then try again.");
       return;
     }
 
@@ -276,7 +322,8 @@
       orders = orders.map(function(order){
         return order.id === result.order.id ? result.order : order;
       });
-      receiptBox.style.display = "block";
+      receiptBox.style.display = "grid";
+      hidePaymentFailure();
       receiptCode.textContent = result.transactionId;
       receiptText.textContent = `Payment approved at ${new Date(result.paidAt).toLocaleString()}.`;
       viewReceiptButton.href = `customer-receipt.html?order=${encodeURIComponent(result.order.id)}`;
@@ -285,9 +332,9 @@
       updateOrderDetails();
     } catch(error){
       if(error.payload?.error === "already-paid"){
-        showAlert("This order has already been paid.");
+        showPaymentFailure("This order was already paid in another session. Refresh the page to view its completed payment details.");
       } else {
-        showAlert("We could not complete the payment right now.");
+        showPaymentFailure("We could not complete the payment. Your order remains unpaid and no new receipt was created. Please try again.");
       }
     }
   });

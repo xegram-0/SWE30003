@@ -8,135 +8,288 @@
 </head>
 <body>
 
-<div class="auth-page functional-page order-page">
-  <section class="auth-card card functional-workspace">
-    <div class="page-header" style="margin-bottom: 18px;">
+<main class="booking-page customer-page">
+  <section class="booking-workspace customer-workspace">
+    <header class="booking-header">
       <div>
-        <h2>Create order</h2>
-        <p class="subtitle text-muted">Fill in the shipment details below.</p>
+        <div class="booking-eyebrow">Freight booking</div>
+        <h1>Create order</h1>
+        <p>Build a road-freight request with route, cargo, and service details.</p>
       </div>
-      <a href="customer.html" class="btn btn-outline">Back to portal</a>
+      <div class="booking-header-actions">
+        <button type="button" class="btn btn-outline btn-small" id="autofillButton">Load demo order</button>
+        <a href="customer.html" class="btn btn-outline btn-small">Back to portal</a>
+      </div>
+    </header>
+
+    <div id="alertBox" class="alert alert-error" role="alert"></div>
+
+    <div class="booking-layout" id="bookingContent">
+      <form id="orderForm" class="booking-form" novalidate>
+        <section class="booking-section" aria-labelledby="routeTitle">
+          <div class="booking-section-header">
+            <span class="booking-section-number">01</span>
+            <div>
+              <h2 id="routeTitle">Route and contacts</h2>
+              <p>Define the shipper and consignee. The submission time is saved as the order date.</p>
+            </div>
+          </div>
+
+          <div class="route-grid">
+            <div class="route-card route-origin">
+              <div class="route-label"><span class="route-dot"></span>Origin / shipper</div>
+              <div class="field-row compact-row">
+                <div class="field">
+                  <label for="pickupName">Contact name</label>
+                  <input type="text" id="pickupName" readonly>
+                </div>
+                <div class="field">
+                  <label for="pickupPhone">Phone</label>
+                  <input type="text" id="pickupPhone" readonly>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pickupCompany">Company / facility</label>
+                <input type="text" id="pickupCompany" placeholder="Shipper company or site">
+              </div>
+              <div class="field" id="field_pickupAddress">
+                <label for="pickupAddress">Street address</label>
+                <input type="text" id="pickupAddress" placeholder="Loading address and dock details" autocomplete="street-address" required>
+                <div class="error-text">Pickup address is required.</div>
+              </div>
+              <div class="field" id="field_pickupCity">
+                <label for="pickupCity">City / province</label>
+                <input type="text" id="pickupCity" placeholder="e.g. Ho Chi Minh City" required>
+                <div class="error-text">Pickup city is required.</div>
+              </div>
+            </div>
+
+            <div class="route-card route-destination">
+              <div class="route-label"><span class="route-dot"></span>Destination / consignee</div>
+              <div class="field-row compact-row">
+                <div class="field" id="field_deliveryName">
+                  <label for="deliveryName">Contact name</label>
+                  <input type="text" id="deliveryName" placeholder="Receiving contact" autocomplete="name" required>
+                  <div class="error-text">Recipient name is required.</div>
+                </div>
+                <div class="field" id="field_deliveryPhone">
+                  <label for="deliveryPhone">Phone</label>
+                  <input type="tel" id="deliveryPhone" placeholder="Receiving phone" autocomplete="tel" required>
+                  <div class="error-text">Enter a valid phone number.</div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="deliveryCompany">Company / facility</label>
+                <input type="text" id="deliveryCompany" placeholder="Consignee company or site">
+              </div>
+              <div class="field" id="field_deliveryAddress">
+                <label for="deliveryAddress">Street address</label>
+                <input type="text" id="deliveryAddress" placeholder="Delivery address and gate details" autocomplete="street-address" required>
+                <div class="error-text">Delivery address is required.</div>
+              </div>
+              <div class="field" id="field_deliveryCity">
+                <label for="deliveryCity">City / province</label>
+                <input type="text" id="deliveryCity" placeholder="e.g. Binh Duong" required>
+                <div class="error-text">Delivery city is required.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="booking-section" aria-labelledby="cargoTitle">
+          <div class="booking-section-header">
+            <span class="booking-section-number">02</span>
+            <div>
+              <h2 id="cargoTitle">Cargo specification</h2>
+              <p>Enter the essential cargo details used for pricing and vehicle matching.</p>
+            </div>
+          </div>
+
+          <div class="cargo-top-grid">
+            <div class="field" id="field_packageDescription">
+              <label for="packageDescription">Commodity</label>
+              <input type="text" id="packageDescription" placeholder="e.g. Packaged consumer electronics" required>
+              <div class="error-text">A commodity description is required.</div>
+            </div>
+            <div class="field" id="field_packageType">
+              <label for="packageType">Cargo category</label>
+              <select id="packageType" required>
+                <option value="">Select category...</option>
+                <option value="Documents">Documents</option>
+                <option value="Small Parcel">Small parcel</option>
+                <option value="Medium Parcel">Medium parcel</option>
+                <option value="Fragile Goods">Fragile goods</option>
+              </select>
+              <div class="error-text">Cargo category is required.</div>
+            </div>
+          </div>
+
+          <div class="cargo-detail-grid">
+            <div class="field" id="field_handlingUnit">
+              <label for="handlingUnit">Handling unit</label>
+              <select id="handlingUnit" required>
+                <option value="">Select unit...</option>
+                <option value="Box">Box</option>
+                <option value="Pallet">Pallet</option>
+                <option value="Crate">Crate</option>
+                <option value="Envelope">Envelope</option>
+              </select>
+              <div class="error-text">Handling unit is required.</div>
+            </div>
+            <div class="field" id="field_units">
+              <label for="units">Units</label>
+              <input type="number" id="units" min="1" step="1" value="1" required>
+              <div class="error-text">Enter at least one unit.</div>
+            </div>
+            <div class="field" id="field_weightKg">
+              <label for="weightKg">Total weight (kg)</label>
+              <input type="number" id="weightKg" min="0.1" step="0.1" inputmode="decimal" placeholder="e.g. 850" required>
+              <div class="error-text">Enter a weight greater than 0.</div>
+            </div>
+            <div class="field" id="field_cargoCondition">
+              <label for="cargoCondition">Cargo condition</label>
+              <select id="cargoCondition" required>
+                <option value="Ambient">Ambient</option>
+                <option value="Fragile">Fragile</option>
+                <option value="Chilled">Chilled</option>
+                <option value="Frozen">Frozen</option>
+              </select>
+              <div class="error-text">Cargo condition is required.</div>
+            </div>
+          </div>
+
+          <div class="fleet-match" id="fleetMatch" aria-live="polite">
+            <div class="fleet-match-heading">
+              <span>Matched vehicle</span>
+              <strong id="matchedVehicle">Enter cargo weight</strong>
+            </div>
+            <div class="fleet-match-facts">
+              <div><span>Configured payload</span><strong id="matchedPayload">—</strong></div>
+              <div><span>Required licence</span><strong id="matchedLicence">—</strong></div>
+              <div><span>Temperature handling</span><strong id="matchedCondition">—</strong></div>
+            </div>
+            <p id="fleetMatchHint">Vehicle type and size are selected from the same payload rules used by manager vehicle setup.</p>
+          </div>
+
+          <div class="field">
+            <label for="notes">Dispatch instructions <span class="optional-label">Optional</span></label>
+            <textarea id="notes" placeholder="Access restrictions, loading instructions, references, or delivery notes"></textarea>
+          </div>
+        </section>
+
+        <section class="booking-section" aria-labelledby="serviceTitle">
+          <div class="booking-section-header">
+            <span class="booking-section-number">03</span>
+            <div>
+              <h2 id="serviceTitle">Transport service</h2>
+              <p>Choose the delivery priority. Load type and vehicle size are matched automatically.</p>
+            </div>
+          </div>
+          <div class="field" id="field_serviceType">
+            <label for="serviceType">Service level</label>
+            <select id="serviceType" required>
+              <option value="">Select service...</option>
+              <option value="Standard">Standard · 2–4 business days</option>
+              <option value="Express">Express · 1–2 business days</option>
+              <option value="Same Day">Same day</option>
+            </select>
+            <div class="error-text">Service level is required.</div>
+          </div>
+        </section>
+
+      </form>
+
+      <aside class="booking-quote" aria-label="Live order estimate">
+        <div class="quote-header">
+          <div>
+            <span>Live estimate</span>
+            <h2>Order quote</h2>
+          </div>
+          <span class="quote-status">Draft</span>
+        </div>
+
+        <div class="quote-account">
+          <span>Account</span>
+          <strong id="customerName">-</strong>
+          <small id="customerId">-</small>
+        </div>
+
+        <div class="quote-route">
+          <div class="quote-route-stop origin">
+            <span class="quote-route-dot"></span>
+            <div><small>Origin</small><strong id="quoteOrigin">Not set</strong></div>
+          </div>
+          <div class="quote-route-stop destination">
+            <span class="quote-route-dot"></span>
+            <div><small>Destination</small><strong id="quoteDestination">Not set</strong></div>
+          </div>
+        </div>
+
+        <div class="quote-facts">
+          <div><span>Total weight</span><strong id="quoteWeight">—</strong></div>
+          <div><span>Cargo</span><strong id="quoteCargo">—</strong></div>
+          <div><span>Transit</span><strong id="quoteTransit">—</strong></div>
+          <div><span>Fleet requirement</span><strong id="quoteFleet">Enter cargo weight</strong></div>
+        </div>
+
+        <div class="quote-costs">
+          <div><span>Base transport</span><strong id="baseFee">—</strong></div>
+          <div><span>Weight charge</span><strong id="weightFee">—</strong></div>
+          <div><span>Service &amp; condition</span><strong id="serviceFee">—</strong></div>
+        </div>
+
+        <div class="quote-total">
+          <span>Estimated freight</span>
+          <strong id="estimatedFee">—</strong>
+          <p>Final charge and vehicle assignment are confirmed after manager review.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary quote-submit" id="submitButton" form="orderForm">Create order</button>
+        <a href="customer.html" class="btn btn-outline quote-cancel">Cancel order</a>
+      </aside>
     </div>
 
-    <div class="order-step"><span class="dot"></span><span>Step 1 of 1</span></div>
-
-    <div id="alertBox" class="alert alert-error"></div>
-
-    <form id="orderForm" novalidate>
-      <div class="summary-box">
-        <div class="summary-row"><span>Customer</span><strong id="customerName">-</strong></div>
-        <div class="summary-row"><span>Customer ID</span><strong id="customerId">-</strong></div>
-        <div class="summary-row"><span>Estimated fee</span><strong id="estimatedFee">-</strong></div>
-        <div class="summary-row"><span>Estimated delivery</span><strong id="estimatedDelivery">-</strong></div>
-      </div>
-
-      <div class="order-actions order-actions-inline">
-        <button type="button" class="btn btn-outline btn-small" id="autofillButton">Autofill demo details</button>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="pickupName">Pickup contact</label>
-          <input type="text" id="pickupName" readonly>
+    <section id="confirmationPanel" class="booking-confirmation" aria-live="polite">
+      <span class="confirmation-icon">✓</span>
+      <div>
+        <div class="booking-eyebrow">Booking confirmed</div>
+        <div class="confirmation-title-row">
+          <h2>Order created</h2>
+          <span class="confirmation-status" id="confirmationStatus">Pending payment</span>
         </div>
-        <div class="field">
-          <label for="pickupPhone">Pickup phone</label>
-          <input type="text" id="pickupPhone" readonly>
+        <p id="confirmationText"></p>
+
+        <div class="confirmation-summary-grid" aria-label="Created order summary">
+          <div class="confirmation-summary-item confirmation-summary-wide">
+            <span>Route</span>
+            <strong id="confirmationRoute">—</strong>
+          </div>
+          <div class="confirmation-summary-item">
+            <span>Cargo</span>
+            <strong id="confirmationCargo">—</strong>
+          </div>
+          <div class="confirmation-summary-item">
+            <span>Matched vehicle</span>
+            <strong id="confirmationVehicle">—</strong>
+          </div>
+          <div class="confirmation-summary-item">
+            <span>Service</span>
+            <strong id="confirmationService">—</strong>
+          </div>
+          <div class="confirmation-summary-item">
+            <span>Estimated total</span>
+            <strong id="confirmationTotal">—</strong>
+          </div>
         </div>
-      </div>
 
-      <div class="field" id="field_pickupDate">
-        <label for="pickupDate">Requested pickup date</label>
-        <input type="date" id="pickupDate" required>
-        <div class="error-text">Select today or a future date.</div>
-      </div>
-
-      <div class="field" id="field_pickupAddress">
-        <label for="pickupAddress">Pickup address</label>
-        <input type="text" id="pickupAddress" placeholder="Pickup street address" required>
-        <div class="error-text">Pickup address is required.</div>
-      </div>
-
-      <div class="field-row">
-        <div class="field" id="field_deliveryName">
-          <label for="deliveryName">Delivery contact</label>
-          <input type="text" id="deliveryName" placeholder="Recipient name" required>
-          <div class="error-text">Delivery contact is required.</div>
-        </div>
-        <div class="field" id="field_deliveryPhone">
-          <label for="deliveryPhone">Delivery phone</label>
-          <input type="text" id="deliveryPhone" placeholder="Recipient phone" required>
-          <div class="error-text">Enter a valid phone number.</div>
+        <div class="confirmation-actions">
+          <a href="customer-payment.html" class="btn btn-primary" id="payNowButton">Continue to payment</a>
+          <a href="customer.html" class="btn btn-outline">Back to portal</a>
         </div>
       </div>
-
-      <div class="field" id="field_deliveryAddress">
-        <label for="deliveryAddress">Delivery address</label>
-        <input type="text" id="deliveryAddress" placeholder="Where should we deliver?" required>
-        <div class="error-text">Delivery address is required.</div>
-      </div>
-
-      <div class="field-row">
-        <div class="field" id="field_packageType">
-          <label for="packageType">Package type</label>
-          <select id="packageType" required>
-            <option value="">Select package type...</option>
-            <option value="Documents">Documents</option>
-            <option value="Small Parcel">Small Parcel</option>
-            <option value="Medium Parcel">Medium Parcel</option>
-            <option value="Fragile Goods">Fragile Goods</option>
-          </select>
-          <div class="error-text">Package type is required.</div>
-        </div>
-        <div class="field" id="field_weightKg">
-          <label for="weightKg">Weight (kg)</label>
-          <input type="number" id="weightKg" step="0.1" min="0.1" placeholder="e.g. 4.5" required>
-          <div class="error-text">Enter a weight greater than 0.</div>
-        </div>
-      </div>
-
-      <div class="field" id="field_packageDescription">
-        <label for="packageDescription">Package description</label>
-        <textarea id="packageDescription" placeholder="Brief description of the goods" required></textarea>
-        <div class="error-text">Package description is required.</div>
-      </div>
-
-      <div class="field-row">
-        <div class="field" id="field_serviceType">
-          <label for="serviceType">Service level</label>
-          <select id="serviceType" required>
-            <option value="">Select service...</option>
-            <option value="Standard">Standard</option>
-            <option value="Express">Express</option>
-            <option value="Same Day">Same Day</option>
-          </select>
-          <div class="error-text">Service level is required.</div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="notes">Order notes</label>
-        <textarea id="notes" placeholder="Optional delivery instructions or handling notes"></textarea>
-      </div>
-
-      <div class="order-actions">
-        <button type="submit" class="btn btn-primary" id="submitButton">Create order</button>
-        <a href="customer.html" class="btn btn-outline">Cancel</a>
-      </div>
-    </form>
-
-    <div id="confirmationPanel" class="confirmation-panel">
-      <h3>Order created</h3>
-      <p id="confirmationText" class="mt-0"></p>
-      <div class="summary-box" id="confirmationSummary"></div>
-      <div class="order-actions">
-        <a href="customer-payment.html" class="btn btn-primary" id="payNowButton">Pay now</a>
-        <a href="customer.html" class="btn btn-primary">Back to portal</a>
-        <button type="button" class="btn btn-outline" id="newOrderButton">Create another order</button>
-      </div>
-    </div>
+    </section>
   </section>
-</div>
+</main>
 
 <script src="store.js"></script>
 <script src="customer-api.js"></script>

@@ -13,7 +13,7 @@
 
   document.getElementById("welcomeHeading").textContent = `Welcome, ${user.name}!`;
   document.getElementById("welcomeText").textContent =
-    "You are signed in to the customer portal. Use it to create new orders and review recent requests.";
+    "You are signed in to the customer portal. Use it to create shipments and review recent requests.";
   document.getElementById("customerName").textContent = customer ? customer.name : user.name;
   document.getElementById("customerId").textContent = customer ? customer.id : user.id;
 
@@ -34,7 +34,7 @@
       recentOrdersEl.innerHTML = `
         <div class="portal-order-item">
           <strong>No orders yet</strong>
-          <p class="mt-0">Create your first order to begin tracking shipments here.</p>
+          <p class="mt-0">Create your first shipment to begin tracking it here.</p>
         </div>
       `;
       document.getElementById("recentOrdersHint").textContent = "Your latest 3 orders will appear here.";

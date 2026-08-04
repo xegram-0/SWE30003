@@ -18,6 +18,19 @@ const VEHICLE_LICENSE_CLASSES = {
   "Refrigerated Truck": ["C1", "C"],
   "Container Truck": ["CE"]
 };
+const VEHICLE_CONFIGURATIONS = [
+  { type: "Cargo Van", size: "Small", minPayloadKg: 500, maxPayloadKg: 950 },
+  { type: "Cargo Van", size: "Medium", minPayloadKg: 1000, maxPayloadKg: 1500 },
+  { type: "Cargo Van", size: "Large", minPayloadKg: 1500, maxPayloadKg: 2500 },
+  { type: "Flatbed Truck", size: "Light", minPayloadKg: 2000, maxPayloadKg: 3500 },
+  { type: "Flatbed Truck", size: "Medium", minPayloadKg: 4000, maxPayloadKg: 8000 },
+  { type: "Flatbed Truck", size: "Heavy", minPayloadKg: 9000, maxPayloadKg: 15000 },
+  { type: "Refrigerated Truck", size: "Light", minPayloadKg: 1500, maxPayloadKg: 2500 },
+  { type: "Refrigerated Truck", size: "Medium", minPayloadKg: 3000, maxPayloadKg: 7000 },
+  { type: "Refrigerated Truck", size: "Heavy", minPayloadKg: 8000, maxPayloadKg: 14500 },
+  { type: "Container Truck", size: "20-foot container", minPayloadKg: 20000, maxPayloadKg: 24000 },
+  { type: "Container Truck", size: "40-foot container", minPayloadKg: 25000, maxPayloadKg: 30000 }
+];
  
 // Starting data so the app is not empty on first run.
 //REMINDER: Do not create driver with expired licences and assigned to vehicle at the same time.Problem: unable to delete the driver or unassigned the said driver
@@ -273,6 +286,12 @@ const Store = {
 
   getPossibleLicenseClasses(vehicleType){
     return [...(VEHICLE_LICENSE_CLASSES[vehicleType] || [])];
+  },
+
+  getVehicleConfigurations(){
+    return VEHICLE_CONFIGURATIONS.map(function(configuration){
+      return { ...configuration };
+    });
   },
 
   canDriverOperateVehicle(driver, vehicle){

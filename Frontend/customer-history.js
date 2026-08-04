@@ -137,7 +137,7 @@
       historyList.innerHTML = `
         <div class="payment-empty">
           <strong>No matching orders</strong>
-          <p class="mt-0">Try a different filter or create a new order.</p>
+          <p class="mt-0">Try a different filter or create a new shipment.</p>
         </div>
       `;
       paginationTopEl.innerHTML = "";

@@ -94,19 +94,7 @@ function randomItem(items){
   return items[randomInteger(0, items.length - 1)];
 }
 
-const vehicleConfigurations = [
-  { type: "Cargo Van", size: "Small", minPayloadKg: 500, maxPayloadKg: 950 },
-  { type: "Cargo Van", size: "Medium", minPayloadKg: 1000, maxPayloadKg: 1500 },
-  { type: "Cargo Van", size: "Large", minPayloadKg: 1500, maxPayloadKg: 2500 },
-  { type: "Flatbed Truck", size: "Light", minPayloadKg: 2000, maxPayloadKg: 3500 },
-  { type: "Flatbed Truck", size: "Medium", minPayloadKg: 4000, maxPayloadKg: 8000 },
-  { type: "Flatbed Truck", size: "Heavy", minPayloadKg: 9000, maxPayloadKg: 15000 },
-  { type: "Refrigerated Truck", size: "Light", minPayloadKg: 1500, maxPayloadKg: 2500 },
-  { type: "Refrigerated Truck", size: "Medium", minPayloadKg: 3000, maxPayloadKg: 7000 },
-  { type: "Refrigerated Truck", size: "Heavy", minPayloadKg: 8000, maxPayloadKg: 14500 },
-  { type: "Container Truck", size: "20-foot container", minPayloadKg: 20000, maxPayloadKg: 24000 },
-  { type: "Container Truck", size: "40-foot container", minPayloadKg: 25000, maxPayloadKg: 30000 }
-];
+const vehicleConfigurations = Store.getVehicleConfigurations();
 
 const manufacturersByVehicleType = {
   "Cargo Van": ["THACO", "Hyundai", "Kia", "Toyota", "Ford", "Suzuki", "VinFast"],
