@@ -183,6 +183,7 @@ function readJson(request) {
 }
 
 function createCustomerOrderRecord(customer, payload) {
+  const submittedAt = nowIso();
   return {
     id: makeId("OR"),
     customerId: customer.id,
@@ -191,21 +192,39 @@ function createCustomerOrderRecord(customer, payload) {
     customerEmail: customer.email || "",
     pickupName: String(payload.pickupName || "").trim(),
     pickupPhone: String(payload.pickupPhone || "").trim(),
-    pickupDate: String(payload.pickupDate || ""),
+    pickupCompany: String(payload.pickupCompany || "").trim(),
+    pickupStreet: String(payload.pickupStreet || "").trim(),
+    pickupCity: String(payload.pickupCity || "").trim(),
+    // Keep pickupDate populated for older payment/receipt views, but derive it
+    // from the server-controlled submission timestamp rather than customer input.
+    pickupDate: submittedAt.slice(0, 10),
     pickupAddress: String(payload.pickupAddress || "").trim(),
     deliveryName: String(payload.deliveryName || "").trim(),
     deliveryPhone: String(payload.deliveryPhone || "").trim(),
+    deliveryCompany: String(payload.deliveryCompany || "").trim(),
+    deliveryStreet: String(payload.deliveryStreet || "").trim(),
+    deliveryCity: String(payload.deliveryCity || "").trim(),
     deliveryAddress: String(payload.deliveryAddress || "").trim(),
     packageType: String(payload.packageType || ""),
     packageDescription: String(payload.packageDescription || "").trim(),
+    handlingUnit: String(payload.handlingUnit || "").trim(),
+    units: Math.max(1, Math.trunc(Number(payload.units) || 1)),
     weightKg: Number(payload.weightKg),
+    cargoCondition: String(payload.cargoCondition || "Ambient"),
+    vehicleType: String(payload.vehicleType || "").trim(),
+    vehicleSize: String(payload.vehicleSize || "").trim(),
+    vehicleCapacityKg: Number(payload.vehicleCapacityKg || 0),
+    requiredLicenseClasses: Array.isArray(payload.requiredLicenseClasses)
+      ? payload.requiredLicenseClasses.map(String)
+      : [],
     serviceType: String(payload.serviceType || ""),
-    paymentMethod: "Cash",
+    paymentMethod: String(payload.paymentMethod || "Cash"),
     notes: String(payload.notes || "").trim(),
     estimatedFee: Math.trunc(Number(payload.estimatedFee)),
     status: "Pending Payment",
     paymentStatus: "Unpaid",
-    createdAt: nowIso(),
+    submittedAt,
+    createdAt: submittedAt,
   };
 }
 
