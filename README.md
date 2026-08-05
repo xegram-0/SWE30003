@@ -104,4 +104,3 @@ Some useful pages to open directly:
 - The frontend customer pages load `customer-api.js` to talk to the server.
 - Shipment requests use the existing `/api/customer/orders` endpoints and order identifiers for compatibility with payment, history, tracking, and receipts.
 - Customer cargo matching and manager vehicle setup share the same vehicle type, size, payload, and licence-class configuration in `Frontend/store.js`.
-- The manager pages continue to use the existing frontend store logic.
