@@ -3,7 +3,7 @@
 This project is a prototype for a SmartFM-style delivery system. It includes:
 
 - a customer/client portal with registration, login, shipment creation, payment, order history, tracking, receipts, and profile/settings pages
-- a manager/admin prototype that still uses the existing localStorage-backed flow
+- a manager/admin portal with login dashboard, vehicle management, driver management including edit detail, delete, add, assign, edit status.
 - a small JavaScript API server for the customer-facing view
 
 ## Project structure
@@ -39,7 +39,7 @@ Customer account:
 - Username: `customer1`
 - Password: `Customer@123`
 
-Manager accounts from the existing prototype:
+Manager accounts:
 
 - Username: `manager1`
 - Password: `Manager@123`
@@ -62,9 +62,8 @@ The customer-facing flow now uses API calls instead of only browser storage. It 
 
 ## Notes
 
-- The customer API stores data in `api_data.json`.
+- The customer API  and manager API stores data in `api_data.json`.
 - If you want to reset the customer demo data, stop the server and delete `api_data.json`. It will be recreated automatically the next time the server starts.
-- The manager/admin side still uses `Frontend/store.js` and browser localStorage. If you change the seed data there, clear localStorage in the browser to see the updated values.
 - The customer-facing **Create order** page remains at `customer-order.html` so existing links, history, and receipt flows continue to work.
 - Order creation includes route, cargo, service, live freight estimation, and automatic vehicle type/size matching using the manager fleet rules.
 - The server records the order submission time automatically. Customers complete simulated card or cash payment separately on the payment page.
@@ -93,6 +92,12 @@ Some useful pages to open directly:
 - `customer-profile.html`
 - `customer-receipt.html`
 
+## Manager pages
+
+- `manager-login.html`
+- `manager-dashboard.html`
+- `manager-vehicles.html`
+- `manager-drivers.html`
 ## Development notes
 
 - The API and static server are written in JavaScript using Node.js core modules.
