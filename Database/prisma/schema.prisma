@@ -5,10 +5,10 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  // Connection URL now lives in prisma.config.ts (Prisma ORM v7+)
+  
 }
 
-// ---------- Credentials (kept separate from role data) ----------
+// ---------- Credentials ----------
 
 model AccountCredential {
   id            Int           @id @default(autoincrement())
@@ -20,7 +20,7 @@ model AccountCredential {
   customer      Customer?
 }
 
-// ---------- Staff (flattened, no abstract Account/Staff tables) ----------
+// ---------- Staff ----------
 
 model Accountant {
   id             Int               @id @default(autoincrement())
@@ -56,7 +56,7 @@ model OrderManager {
   shipments      Shipment[]
 }
 
-// ---------- Customer (flattened) ----------
+// ---------- Customer ----------
 
 model Customer {
   id                 Int                 @id @default(autoincrement())
