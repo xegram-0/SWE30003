@@ -1,6 +1,8 @@
 async function loadDashboard() {
-    const vehicles = await ManagerApi.getVehicles();
-    const drivers = await ManagerApi.getDrivers();
+    const [vehicles, drivers] = await Promise.all([
+    ManagerApi.getVehicles(),
+    ManagerApi.getDrivers()
+]);
 
     document.getElementById("totalVehicles").textContent = vehicles.length;
     document.getElementById("availableVehicles").textContent =

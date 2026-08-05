@@ -572,7 +572,7 @@ if (request.method === "GET" && pathname === "/api/manager/drivers") {
 if (request.method === "POST" && pathname === "/api/manager/drivers") {
 
     const driver = {
-        id: payload.id,
+        id: makeId("DR"),
         name: payload.name,
         phone: payload.phone,
         licenseClass: payload.licenseClass,
@@ -611,6 +611,28 @@ if (request.method === "POST" && pathname === "/api/manager/drivers") {
 }
 
 const driverMatch = pathname.match(/^\/api\/manager\/drivers\/([^/]+)$/);
+
+if (request.method === "GET" && driverMatch) {
+
+    const id = decodeURIComponent(driverMatch[1]);
+
+    const driver = data.drivers.find(d => d.id === id);
+
+    if (!driver) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Driver not found"
+        });
+        return;
+    }
+
+    sendJson(response, 200, {
+        ok: true,
+        driver
+    });
+
+    return;
+}
 
 if (request.method === "PATCH" && driverMatch) {
 
@@ -714,7 +736,32 @@ if (request.method === "POST" && pathname === "/api/manager/vehicles") {
     return;
 }
 
+
+
+
 const vehicleMatch = pathname.match(/^\/api\/manager\/vehicles\/([^/]+)$/);
+
+if (request.method === "GET" && vehicleMatch) {
+
+    const plate = decodeURIComponent(vehicleMatch[1]);
+
+    const vehicle = data.vehicles.find(v => v.plate === plate);
+
+    if (!vehicle) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Vehicle not found"
+        });
+        return;
+    }
+
+    sendJson(response, 200, {
+        ok: true,
+        vehicle
+    });
+
+    return;
+}
 
 if (request.method === "PATCH" && vehicleMatch) {
 
@@ -774,6 +821,8 @@ if (request.method === "DELETE" && vehicleMatch) {
 
     return;
 }
+
+
 
 const assignMatch = pathname.match(/^\/api\/manager\/vehicles\/([^/]+)\/assign$/);
 
@@ -842,6 +891,70 @@ if (request.method === "POST" && unassignMatch) {
     sendJson(response, 200, {
         ok: true,
         vehicle
+    });
+
+    return;
+}
+
+const updateExpiredDriversMatch = pathname.match(
+    /^\/api\/manager\/update-expired-drivers$/
+);
+if (
+    request.method === "POST" &&
+    updateExpiredDriversMatch
+) {
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    let changed = false;
+
+    data.drivers.forEach(driver => {
+
+        const expiry = new Date(`${driver.licenseExpiry}T00:00:00`);
+
+        if (expiry <= today) {
+
+            if (driver.assignedVehicle) {
+
+                const vehicle = data.vehicles.find(
+                    v => v.plate === driver.assignedVehicle
+                );
+
+                if (vehicle) {
+                    vehicle.status = "Available";
+                    vehicle.assignedDriver = null;
+                }
+            }
+
+            driver.status = "Unavailable";
+            driver.assignedVehicle = null;
+
+            changed = true;
+        }
+    });
+
+    if (changed) {
+      saveData(data);
+    }
+
+    sendJson(response, 200, {
+        ok: true,
+        changed
+    });
+
+    return;
+}
+
+if (request.method === "POST" && pathname === "/api/manager/check-plate") {
+
+    const taken = data.vehicles.some(vehicle =>
+        vehicle.plate.toUpperCase() === payload.plate.toUpperCase() &&
+        vehicle.plate !== payload.ignorePlate
+    );
+
+    sendJson(response, 200, {
+        ok: true,
+        taken
     });
 
     return;

@@ -9,16 +9,24 @@ const badgeClassByStatus = {
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
 const vehicleRows = document.getElementById("vehicleRows");
+/* ---------- Start ---------- */
+async function init() {
+     await ManagerApi.updateExpiredDrivers();
+    await renderVehicleTable();
+    
+}
 
-Store.updateExpiredDrivers();
+init();
+
 /* ---------- Render table ---------- */
  
-function renderVehicleTable(){
+async function renderVehicleTable(){
   const searchText = searchInput.value.trim().toLowerCase();
   const statusValue = statusFilter.value;
  
-  let vehicles = Store.getVehicles();
- 
+  let vehicles = await ManagerApi.getVehicles();
+ const drivers = await ManagerApi.getDrivers();
+
   vehicles = vehicles.filter(function(vehicle){
     const searchable = (
       vehicle.plate + " " + vehicle.type + " " + inferVehicleSize(vehicle) + " " + vehicle.branch
@@ -34,7 +42,7 @@ function renderVehicleTable(){
   }
  
   vehicleRows.innerHTML = vehicles.map(function(vehicle){
-    const driver = vehicle.assignedDriver ? Store.getDriver(vehicle.assignedDriver) : null;
+    const driver = vehicle.assignedDriver ? drivers.find(d => d.id === vehicle.assignedDriver) : null;
     const driverName = driver ? driver.name : "—";
     const badgeClass = badgeClassByStatus[vehicle.status];
     const assignDisabled = vehicle.status === "Maintenance" ? "disabled" : "";
@@ -192,16 +200,23 @@ function generateLicensePlate(){
   return `${region}${letter}-${formattedSerial}`;
 }
 
-function generateUnusedLicensePlate(excludedPlate){
+async function generateUnusedLicensePlate(excludedPlate){
   for(let attempt = 0; attempt < 100; attempt += 1){
     const plate = generateLicensePlate();
-    if(plate !== excludedPlate && !Store.isPlateTaken(plate, null)) return plate;
+
+    if(
+      plate !== excludedPlate &&
+      !(await ManagerApi.isPlateTaken(plate, null))
+    ){
+      return plate;
+    }
   }
+
   return null;
 }
 
-function autoFillVehicleDetails(){
-  const generatedPlate = generateUnusedLicensePlate(plateInput.value.trim().toUpperCase());
+async function autoFillVehicleDetails(){
+  const generatedPlate = await generateUnusedLicensePlate(plateInput.value.trim().toUpperCase());
   if(!generatedPlate) return false;
 
   const alternativeConfigurations = vehicleConfigurations.filter(function(configuration){
@@ -228,12 +243,12 @@ function autoFillVehicleDetails(){
   return true;
 }
  
-function openVehicleModal(plateToEdit){
+async function openVehicleModal(plateToEdit){
   vehicleForm.reset();
   clearVehicleFormErrors();
  
   if(plateToEdit){
-    const vehicle = Store.getVehicle(plateToEdit);
+    const vehicle = await ManagerApi.getVehicle(plateToEdit);
     document.getElementById("vehicleModalTitle").textContent = "Edit vehicle";
     editingPlateInput.value = plateToEdit;
     plateInput.value = vehicle.plate;
@@ -270,8 +285,8 @@ document.getElementById("addVehicleButton").addEventListener("click", function()
 document.getElementById("closeVehicleModal").addEventListener("click", closeVehicleModal);
 document.getElementById("cancelVehicleModal").addEventListener("click", closeVehicleModal);
 
-autoFillPlateButton.addEventListener("click", function(){
-  if(!autoFillVehicleDetails()){
+autoFillPlateButton.addEventListener("click", async function(){
+  if(!(await autoFillVehicleDetails())){
     showToast("Could not generate an unused license plate. Try again.", false);
     return;
   }
@@ -299,7 +314,7 @@ sizeInput.addEventListener("change", function(){
   }
 });
  
-vehicleForm.addEventListener("submit", function(event){
+vehicleForm.addEventListener("submit", async function(event){
   event.preventDefault();
   clearVehicleFormErrors();
  
@@ -308,7 +323,7 @@ vehicleForm.addEventListener("submit", function(event){
  
   let isValid = true;
  
-  if(!Validate.required(plateValue) || !Validate.plate(plateValue) || Store.isPlateTaken(plateValue, editingPlate)){
+  if(!Validate.required(plateValue) || !Validate.plate(plateValue) || await ManagerApi.isPlateTaken(plateValue, editingPlate)){
     document.getElementById("field_plate").classList.add("has-error");
     isValid = false;
   }
@@ -343,8 +358,8 @@ vehicleForm.addEventListener("submit", function(event){
   if(!isValid) return;
  
   if(editingPlate){
-    const existing = Store.getVehicle(editingPlate);
-    Store.editVehicle(editingPlate, {
+    const existing = await ManagerApi.getVehicle(editingPlate);
+    await ManagerApi.editVehicle(editingPlate, {
       plate: plateValue,
       type: typeInput.value,
       size: sizeInput.value,
@@ -355,7 +370,7 @@ vehicleForm.addEventListener("submit", function(event){
     });
     showToast("Vehicle updated.", true);
   } else {
-    Store.addVehicle({
+    await ManagerApi.addVehicle({
       plate: plateValue,
       type: typeInput.value,
       size: sizeInput.value,
@@ -369,7 +384,7 @@ vehicleForm.addEventListener("submit", function(event){
   }
  
   closeVehicleModal();
-  renderVehicleTable();
+  await renderVehicleTable();
 });
  
 /* ---------- Assign driver modal ---------- */
@@ -382,17 +397,21 @@ const driverSelectError = document.getElementById("driverSelectError");
 const unassignButton = document.getElementById("unassignButton");
 let plateBeingAssigned = null;
  
-function openAssignModal(plate){
+async function openAssignModal(plate){
   plateBeingAssigned = plate;
-  const vehicle = Store.getVehicle(plate);
+  const vehicle = await ManagerApi.getVehicle(plate);
   const possibleLicenseClasses = Store.getPossibleLicenseClasses(vehicle.type);
   assignVehicleLabel.textContent =
     vehicle.plate + " — " + vehicle.type + " (" + vehicle.branch + ") — Licence: " +
     possibleLicenseClasses.join(" or ");
  
-  const availableDrivers = Store.getDrivers().filter(function(driver){
-    return driver.status === "Available" && possibleLicenseClasses.includes(driver.licenseClass);
-  });
+  const drivers = await ManagerApi.getDrivers();
+
+  const availableDrivers = drivers.filter(driver =>
+    driver.status === "Available" &&
+    possibleLicenseClasses.includes(driver.licenseClass)
+  );
+
   driverSelectField.classList.remove("has-error");
  
   if(availableDrivers.length === 0){
@@ -415,12 +434,12 @@ function closeAssignModal(){
  
 document.getElementById("closeAssignModal").addEventListener("click", closeAssignModal);
  
-document.getElementById("confirmAssignButton").addEventListener("click", function(){
+document.getElementById("confirmAssignButton").addEventListener("click", async function(){
   if(!driverSelect.value){
     driverSelectField.classList.add("has-error");
     return;
   }
-  const result = Store.assignDriverToVehicle(plateBeingAssigned, driverSelect.value);
+  const result = await ManagerApi.assignDriverToVehicle(plateBeingAssigned, driverSelect.value);
   if(!result.ok){
     const message = result.reason === "incompatible-license"
       ? "The driver's licence class is not valid for this vehicle."
@@ -430,14 +449,14 @@ document.getElementById("confirmAssignButton").addEventListener("click", functio
   }
   showToast("Driver assigned.", true);
   closeAssignModal();
-  renderVehicleTable();
+  await renderVehicleTable();
 });
  
-unassignButton.addEventListener("click", function(){
-  Store.unassignVehicle(plateBeingAssigned);
+unassignButton.addEventListener("click", async function(){
+  await ManagerApi.unassignVehicle(plateBeingAssigned);
   showToast("Driver unassigned.", true);
   closeAssignModal();
-  renderVehicleTable();
+  await renderVehicleTable();
 });
  
 /* ---------- Delete vehicle modal ---------- */
@@ -447,9 +466,9 @@ const deleteMessage = document.getElementById("deleteMessage");
 const confirmDeleteButton = document.getElementById("confirmDeleteButton");
 let plateBeingDeleted = null;
  
-function openDeleteModal(plate){
+async function openDeleteModal(plate){
   plateBeingDeleted = plate;
-  const vehicle = Store.getVehicle(plate);
+  const vehicle = await ManagerApi.getVehicle(plate);
  
   if(vehicle.status === "Assigned"){
     deleteMessage.innerHTML = `<strong>${plate}</strong> is currently assigned to a driver and cannot be removed. Unassign it first.`;
@@ -468,15 +487,18 @@ document.getElementById("closeDeleteModal").addEventListener("click", function()
 document.getElementById("cancelDeleteButton").addEventListener("click", function(){
   deleteModal.classList.remove("show");
 });
-confirmDeleteButton.addEventListener("click", function(){
-  const result = Store.deleteVehicle(plateBeingDeleted);
-  deleteModal.classList.remove("show");
-  if(result.ok){
-    showToast("Vehicle removed.", true);
-    renderVehicleTable();
-  } else {
-    showToast("Could not remove vehicle — it is in use.", false);
-  }
+confirmDeleteButton.addEventListener("click", async function () {
+    try {
+        await ManagerApi.deleteVehicle(plateBeingDeleted);
+
+        deleteModal.classList.remove("show");
+        showToast("Vehicle removed.", true);
+        await renderVehicleTable();
+
+    } catch (error) {
+        deleteModal.classList.remove("show");
+        showToast(error.message || "Could not remove vehicle.", false);
+    }
 });
  
 /* ---------- Toast ---------- */
@@ -492,5 +514,4 @@ function showToast(message, success){
   toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2500);
 }
  
-/* ---------- Start ---------- */
-renderVehicleTable();
+

@@ -1,10 +1,12 @@
 /* Login page logic */
  
 // If already logged in, skip straight to the dashboard.
-if(Store.getLoggedInUser()){
-  window.location.href = "manager-dashboard.html";
+async function checkLogin() {
+  if (ManagerApi.getLoggedInManager()) {
+    window.location.href = "manager-dashboard.html";
+  }
 }
- 
+checkLogin();
 const loginForm = document.getElementById("loginForm");
 const usernameField = document.getElementById("usernameField");
 const passwordField = document.getElementById("passwordField");
@@ -22,7 +24,7 @@ function hideAlert(){
   alertBox.className = "alert";
 }
  
-loginForm.addEventListener("submit", function(event){
+loginForm.addEventListener("submit", async function(event){
   event.preventDefault();
   hideAlert();
   usernameField.classList.remove("has-error");
@@ -43,20 +45,21 @@ loginForm.addEventListener("submit", function(event){
   }
   if(hasError) return;
  
-  const result = Store.login(username, password);
- 
-  if(result.ok){
-    Store.loginAs(result.user);
-    window.location.href = "manager-dashboard.html";
-    return;
-  }
- 
-  if(result.reason === "locked"){
-    showAlert("This account is locked after too many failed attempts. Contact your administrator.", true);
+try {
+  await ManagerApi.login(username, password);
+  window.location.href = "/manager-dashboard.html";
+} catch (error) {
+  if (error.payload?.reason === "locked") {
+    showAlert(
+      "This account is locked after too many failed attempts. Contact your administrator.",
+      true
+    );
   } else {
-    const extra = result.attemptsLeft != null
-      ? ` (${result.attemptsLeft} attempt(s) left before lockout)`
+    const extra = error.payload?.attemptsLeft != null
+      ? ` (${error.payload.attemptsLeft} attempt(s) left before lockout)`
       : "";
+
     showAlert("Incorrect username or password." + extra, false);
   }
-});
+}});
+

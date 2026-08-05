@@ -4,21 +4,21 @@
    and must set window.currentPage to "dashboard" | "vehicles" | "drivers"
    before this script runs. */
  
-function renderSidebar(){
-  const user = Store.requireLogin();
-  if(!user) return; // requireLogin() already redirected to manager-login.html
- 
+function renderSidebar() {
+  const user = ManagerApi.requireLogin();
+  if (!user) return;
+
   const links = [
     { key: "dashboard", href: "manager-dashboard.html", label: "Dashboard" },
     { key: "vehicles", href: "manager-vehicles.html", label: "Vehicle Management" },
     { key: "drivers", href: "manager-drivers.html", label: "Driver Management" }
   ];
- 
+
   const linksHtml = links.map(link => {
     const activeClass = (link.key === window.currentPage) ? " active" : "";
     return `<a href="${link.href}" class="nav-link${activeClass}">${link.label}</a>`;
   }).join("");
- 
+
   document.getElementById("sidebar").innerHTML = `
     <div class="logo">Smart<span>FM</span></div>
     ${linksHtml}
@@ -28,11 +28,11 @@ function renderSidebar(){
       <button class="btn btn-outline btn-small" id="logoutButton" style="width:100%;">Log out</button>
     </div>
   `;
- 
-  document.getElementById("logoutButton").addEventListener("click", function(){
-    Store.logout();
+
+  document.getElementById("logoutButton").addEventListener("click", function () {
+    ManagerApi.logout();
     window.location.href = "manager-login.html";
   });
 }
- 
+
 renderSidebar();

@@ -117,6 +117,14 @@ const ManagerApi = (() => {
       return true;
     },
 
+    async isLicenseTaken(licenseNumber, ignoreId = null) {
+      const drivers = await this.getDrivers();
+
+      return drivers.some(driver =>
+        driver.licenseNumber.toLowerCase() === licenseNumber.toLowerCase() &&
+        driver.id !== ignoreId
+      );
+    },
     /* ================= VEHICLES ================= */
 
     async getVehicles() {
@@ -126,7 +134,7 @@ const ManagerApi = (() => {
 
     async getVehicle(plate) {
       const result = await request(`/api/manager/vehicles/${encodeURIComponent(plate)}`, {
-        method: "GET",
+        method: "GET"
       });
       return result.vehicle;
     },
@@ -149,11 +157,18 @@ const ManagerApi = (() => {
 
     async deleteVehicle(plate) {
       await request(`/api/manager/vehicles/${encodeURIComponent(plate)}`, {
-        method: "DELETE",
+        method: "DELETE"
       });
       return true;
     },
 
+    async isPlateTaken(plate, ignorePlate) {
+      const result = await request("/api/manager/check-plate", {
+        method: "POST",
+        body: JSON.stringify({ plate, ignorePlate }),
+      });
+      return result.taken;
+    },
     /* ================= ASSIGNMENT ================= */
 
     async assignDriverToVehicle(plate, driverId) {
@@ -166,23 +181,16 @@ const ManagerApi = (() => {
 
     async unassignVehicle(plate) {
       const result = await request(`/api/manager/vehicles/${encodeURIComponent(plate)}/unassign`, {
-        method: "POST",
+        method: "POST", body: JSON.stringify({}),
       });
       return result;
     },
 
     /* ================= UTILITIES ================= */
 
-    async checkUsername(username) {
-      const result = await request("/api/manager/check-username", {
-        method: "POST",
-        body: JSON.stringify({ username }),
-      });
-      return result;
-    },
 
     async updateExpiredDrivers() {
-      await request("/api/manager/update-expired-drivers", { method: "POST" });
+      await request("/api/manager/update-expired-drivers", { method: "POST", body: JSON.stringify({}) });
       return true;
     },
   };

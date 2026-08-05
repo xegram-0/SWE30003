@@ -9,6 +9,13 @@ const badgeClassByStatus = {
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
 const driverRows = document.getElementById("driverRows");
+/* ---------- Start ---------- */
+async function init() {
+    await ManagerApi.updateExpiredDrivers();
+    await renderDriverTable();
+}
+
+init();
 
  
 function isLicenseExpired(dateString){
@@ -17,11 +24,11 @@ function isLicenseExpired(dateString){
   return new Date(`${dateString}T00:00:00`) <= today;
 }
 
-await ManagerApi.updateExpiredDrivers();
+
 
 /* ---------- Render table ---------- */
  
-function renderDriverTable(){
+async function renderDriverTable(){
   const searchText = searchInput.value.trim().toLowerCase();
   const statusValue = statusFilter.value;
  
@@ -70,8 +77,13 @@ function renderDriverTable(){
   }).join("");
 }
  
-searchInput.addEventListener("input", renderDriverTable);
-statusFilter.addEventListener("change", renderDriverTable);
+searchInput.addEventListener("input", async () => {
+    await renderDriverTable();
+});
+
+statusFilter.addEventListener("change", async () => {
+    await renderDriverTable();
+});
  
 /* ---------- Add / Edit driver modal ---------- */
  
@@ -153,10 +165,10 @@ function generateDriverLicenseNumber(){
   return String(randomInteger(0, 999999999999)).padStart(12, "0");
 }
 
-function generateUnusedDriverLicense(excludedLicense){
+async function generateUnusedDriverLicense(excludedLicense){
   for(let attempt = 0; attempt < 100; attempt += 1){
     const licenseNumber = generateDriverLicenseNumber();
-    if(licenseNumber !== excludedLicense && !await ManagerApi.isLicenseTaken(licenseNumber, null)){
+    if(licenseNumber !== excludedLicense && !(await ManagerApi.isLicenseTaken(licenseNumber))) {
       return licenseNumber;
     }
   }
@@ -170,8 +182,8 @@ function generateFutureExpiryDate(){
   return formatDateForInput(expiry);
 }
 
-function autoFillDriverDetails(){
-  const licenseNumber = generateUnusedDriverLicense(licenseNumberInput.value.trim().toUpperCase());
+async function autoFillDriverDetails(){
+  const licenseNumber = await generateUnusedDriverLicense(licenseNumberInput.value.trim().toUpperCase());
   if(!licenseNumber) return false;
 
   const branches = Array.from(branchInput.options)
@@ -188,13 +200,13 @@ function autoFillDriverDetails(){
   return true;
 }
  
-function openDriverModal(driverId){
+async function openDriverModal(driverId){
   driverForm.reset();
   clearDriverFormErrors();
   licenseExpiryInput.min = tomorrowDateString();
  
   if(driverId){
-    const driver = await ManagerApi.getDriver(driverId);
+    const driver =  await ManagerApi.getDriver(driverId);
     document.getElementById("driverModalTitle").textContent = "Edit driver";
     editingDriverIdInput.value = driverId;
     nameInput.value = driver.name;
@@ -223,14 +235,14 @@ function closeDriverModal(){
   driverModal.classList.remove("show");
 }
  
-document.getElementById("addDriverButton").addEventListener("click", function(){
-  openDriverModal(null);
+document.getElementById("addDriverButton").addEventListener("click", async function(){
+    await openDriverModal(null);
 });
 document.getElementById("closeDriverModal").addEventListener("click", closeDriverModal);
 document.getElementById("cancelDriverModal").addEventListener("click", closeDriverModal);
 
-autoFillDriverButton.addEventListener("click", function(){
-  if(!autoFillDriverDetails()){
+autoFillDriverButton.addEventListener("click", async function(){
+  if(!(await autoFillDriverDetails())){
     showToast("Could not generate an unused license number. Try again.", false);
     return;
   }
@@ -245,7 +257,7 @@ licenseNumberInput.addEventListener("input", function(){
   licenseNumberInput.value = licenseNumberInput.value.replace(/\D/g, "").slice(0, 12);
 });
  
-driverForm.addEventListener("submit", function(event){
+driverForm.addEventListener("submit", async function(event){
   event.preventDefault();
   clearDriverFormErrors();
  
@@ -267,20 +279,20 @@ driverForm.addEventListener("submit", function(event){
   if(editingId){
     const existingDriver = await ManagerApi.getDriver(editingId);
     const assignedVehicle = existingDriver && existingDriver.assignedVehicle
-      ? await ManagerApi.getVehicle(existingDriver.assignedVehicle)
+      ? (await ManagerApi.getVehicle(existingDriver.assignedVehicle))
       : null;
-    if(assignedVehicle && !await ManagerApi.canDriverOperateVehicle(
+    if(assignedVehicle && !Store.canDriverOperateVehicle(
       { licenseClass: licenseClassInput.value },
       assignedVehicle
     )){
-      licenseClassError.textContent = `This assigned ${assignedVehicle.type} requires ${await ManagerApi.getPossibleLicenseClasses(assignedVehicle.type).join(" or ")}.`;
+      licenseClassError.textContent = `This assigned ${assignedVehicle.type} requires ${Store.getPossibleLicenseClasses(assignedVehicle.type).join(" or ")}.`;
       document.getElementById("field_licenseClass").classList.add("has-error");
       isValid = false;
     }
   }
   if(!Validate.required(licenseNumberInput.value) ||
      !Validate.licenseNumber(licenseNumberInput.value) ||
-     await ManagerApi.isLicenseTaken(licenseNumberInput.value.trim(), editingId)){
+     await ManagerApi.isLicenseTaken(licenseNumberInput.value.trim(),editingId)){
     document.getElementById("field_license").classList.add("has-error");
     isValid = false;
   }
@@ -323,7 +335,7 @@ driverForm.addEventListener("submit", function(event){
   }
  
   closeDriverModal();
-  renderDriverTable();
+  await renderDriverTable();
 });
  
 /* ---------- Delete driver modal ---------- */
@@ -333,7 +345,7 @@ const deleteMessage = document.getElementById("deleteMessage");
 const confirmDeleteButton = document.getElementById("confirmDeleteButton");
 let driverIdBeingDeleted = null;
  
-function openDeleteModal(driverId){
+async function openDeleteModal(driverId){
   driverIdBeingDeleted = driverId;
   const driver = await ManagerApi.getDriver(driverId);
  
@@ -354,14 +366,17 @@ document.getElementById("closeDeleteModal").addEventListener("click", function()
 document.getElementById("cancelDeleteButton").addEventListener("click", function(){
   deleteModal.classList.remove("show");
 });
-confirmDeleteButton.addEventListener("click", function(){
-  const result = await ManagerApi.deleteDriver(driverIdBeingDeleted);
-  deleteModal.classList.remove("show");
-  if(result.ok){
+confirmDeleteButton.addEventListener("click", async function(){
+  try {
+    await ManagerApi.deleteDriver(driverIdBeingDeleted);
+
+    deleteModal.classList.remove("show");
     showToast("Driver removed.", true);
-    renderDriverTable();
-  } else {
-    showToast("Could not remove driver — they are assigned.", false);
+    await renderDriverTable();
+
+  } catch(error) {
+      deleteModal.classList.remove("show");
+      showToast(error.message || "Could not remove driver.", false);
   }
 });
  
@@ -378,5 +393,3 @@ function showToast(message, success){
   toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2500);
 }
  
-/* ---------- Start ---------- */
-renderDriverTable();
