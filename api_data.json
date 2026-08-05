@@ -1,0 +1,97 @@
+{
+  "customers": [
+    {
+      "id": "CU-3001",
+      "name": "Customer One",
+      "role": "Customer",
+      "email": "customer1@smartfm.test",
+      "phone": "0900 000 001",
+      "username": "customer1",
+      "password": "Customer@123",
+      "failedAttempts": 0,
+      "locked": false,
+      "preferences": {
+        "emailNotifications": true,
+        "smsNotifications": true,
+        "receiptCopies": true
+      }
+    }
+  ],
+  "orders": [],
+  "managers": [
+    {
+      "id": "OM-1001",
+      "name": "Le Minh Anh",
+      "role": "OrderManager",
+      "username": "manager1",
+      "password": "Manager@123",
+      "failedAttempts": 0,
+      "locked": false
+    },
+    {
+      "id": "OM-1002",
+      "name": "Tran Bao Ngoc",
+      "role": "OrderManager",
+      "username": "bngoc",
+      "password": "Ngoc@2025",
+      "failedAttempts": 0,
+      "locked": false
+    }
+  ],
+  "drivers": [
+    {
+      "id": "DR-2001",
+      "name": "Pham Van Hung",
+      "phone": "0938 112 004",
+      "licenseClass": "C1",
+      "licenseNumber": "790123456789",
+      "licenseExpiry": "2027-08-01",
+      "branch": "Bien Hoa Branch",
+      "status": "Assigned",
+      "assignedVehicle": "51C-889.21"
+    },
+    {
+      "id": "DR-2002",
+      "name": "Nguyen Thi Lan",
+      "phone": "0977 442 019",
+      "licenseClass": "C",
+      "licenseNumber": "790987654321",
+      "licenseExpiry": "2026-01-15",
+      "branch": "District 7 Branch",
+      "status": "Unavailable",
+      "assignedVehicle": null
+    }
+  ],
+  "vehicles": [
+    {
+      "plate": "51C-889.21",
+      "type": "Refrigerated Truck",
+      "size": "Medium",
+      "manufacturer": "Hino",
+      "capacityTon": 5,
+      "branch": "District 7 Branch",
+      "status": "Assigned",
+      "assignedDriver": "DR-2001"
+    },
+    {
+      "plate": "60A-102.55",
+      "type": "Cargo Van",
+      "size": "Medium",
+      "manufacturer": "Ford",
+      "capacityTon": 1.5,
+      "branch": "Bien Hoa Branch",
+      "status": "Available",
+      "assignedDriver": null
+    },
+    {
+      "plate": "51D-334.09",
+      "type": "Flatbed Truck",
+      "size": "Medium",
+      "manufacturer": "Isuzu",
+      "capacityTon": 8,
+      "branch": "Bien Hoa Branch",
+      "status": "Maintenance",
+      "assignedDriver": null
+    }
+  ]
+}

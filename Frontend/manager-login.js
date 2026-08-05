@@ -49,17 +49,12 @@ try {
   await ManagerApi.login(username, password);
   window.location.href = "/manager-dashboard.html";
 } catch (error) {
-  if (error.payload?.reason === "locked") {
-    showAlert(
-      "This account is locked after too many failed attempts. Contact your administrator.",
-      true
-    );
-  } else {
-    const extra = error.payload?.attemptsLeft != null
-      ? ` (${error.payload.attemptsLeft} attempt(s) left before lockout)`
-      : "";
+  
+    if (error.payload?.error === "locked") {
+        showAlert("Account locked after 3 failed attempts.", false);
+    } else {
+        showAlert("Invalid username or password.", false);
+    }
 
-    showAlert("Incorrect username or password." + extra, false);
-  }
 }});
 
