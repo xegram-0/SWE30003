@@ -841,6 +841,28 @@ if (request.method === "POST" && assignMatch) {
         return;
     }
 
+    if (vehicle.assignedDriver) {
+    const oldDriver = data.drivers.find(
+        d => d.id === vehicle.assignedDriver
+    );
+
+    if (oldDriver) {
+        oldDriver.status = "Available";
+        oldDriver.assignedVehicle = null;
+    }
+}
+
+    if (driver.assignedVehicle) {
+        const oldVehicle = data.vehicles.find(
+            v => v.plate === driver.assignedVehicle
+        );
+
+        if (oldVehicle) {
+            oldVehicle.status = "Available";
+            oldVehicle.assignedDriver = null;
+        }
+    }
+
     vehicle.assignedDriver = driver.id;
     vehicle.status = "Assigned";
 
