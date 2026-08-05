@@ -17,7 +17,7 @@ function isLicenseExpired(dateString){
   return new Date(`${dateString}T00:00:00`) <= today;
 }
 
-Store.updateExpiredDrivers();
+await ManagerApi.updateExpiredDrivers();
 
 /* ---------- Render table ---------- */
  
@@ -25,7 +25,7 @@ function renderDriverTable(){
   const searchText = searchInput.value.trim().toLowerCase();
   const statusValue = statusFilter.value;
  
-  let drivers = Store.getDrivers();
+  let drivers = await ManagerApi.getDrivers();
  
   drivers = drivers.filter(function(driver){
     const searchable = (
@@ -156,7 +156,7 @@ function generateDriverLicenseNumber(){
 function generateUnusedDriverLicense(excludedLicense){
   for(let attempt = 0; attempt < 100; attempt += 1){
     const licenseNumber = generateDriverLicenseNumber();
-    if(licenseNumber !== excludedLicense && !Store.isLicenseTaken(licenseNumber, null)){
+    if(licenseNumber !== excludedLicense && !await ManagerApi.isLicenseTaken(licenseNumber, null)){
       return licenseNumber;
     }
   }
@@ -194,7 +194,7 @@ function openDriverModal(driverId){
   licenseExpiryInput.min = tomorrowDateString();
  
   if(driverId){
-    const driver = Store.getDriver(driverId);
+    const driver = await ManagerApi.getDriver(driverId);
     document.getElementById("driverModalTitle").textContent = "Edit driver";
     editingDriverIdInput.value = driverId;
     nameInput.value = driver.name;
@@ -265,22 +265,22 @@ driverForm.addEventListener("submit", function(event){
     isValid = false;
   }
   if(editingId){
-    const existingDriver = Store.getDriver(editingId);
+    const existingDriver = await ManagerApi.getDriver(editingId);
     const assignedVehicle = existingDriver && existingDriver.assignedVehicle
-      ? Store.getVehicle(existingDriver.assignedVehicle)
+      ? await ManagerApi.getVehicle(existingDriver.assignedVehicle)
       : null;
-    if(assignedVehicle && !Store.canDriverOperateVehicle(
+    if(assignedVehicle && !await ManagerApi.canDriverOperateVehicle(
       { licenseClass: licenseClassInput.value },
       assignedVehicle
     )){
-      licenseClassError.textContent = `This assigned ${assignedVehicle.type} requires ${Store.getPossibleLicenseClasses(assignedVehicle.type).join(" or ")}.`;
+      licenseClassError.textContent = `This assigned ${assignedVehicle.type} requires ${await ManagerApi.getPossibleLicenseClasses(assignedVehicle.type).join(" or ")}.`;
       document.getElementById("field_licenseClass").classList.add("has-error");
       isValid = false;
     }
   }
   if(!Validate.required(licenseNumberInput.value) ||
      !Validate.licenseNumber(licenseNumberInput.value) ||
-     Store.isLicenseTaken(licenseNumberInput.value.trim(), editingId)){
+     await ManagerApi.isLicenseTaken(licenseNumberInput.value.trim(), editingId)){
     document.getElementById("field_license").classList.add("has-error");
     isValid = false;
   }
@@ -307,18 +307,18 @@ driverForm.addEventListener("submit", function(event){
  
   if(editingId){
     // Prevent changing status for assigned drivers
-    const existingDriver = Store.getDriver(editingId);
+    const existingDriver = await ManagerApi.getDriver(editingId);
 
     if (existingDriver.assignedVehicle) {
     driverData.status = "Assigned";
     }
 
-    Store.editDriver(editingId, driverData);
+    await ManagerApi.editDriver(editingId, driverData);
     showToast("Driver updated.", true);
   } else {
     driverData.status = statusInput.value || "Available"; 
     driverData.assignedVehicle = null;
-    Store.addDriver(driverData);
+    await ManagerApi.addDriver(driverData);
     showToast("Driver registered.", true);
   }
  
@@ -335,7 +335,7 @@ let driverIdBeingDeleted = null;
  
 function openDeleteModal(driverId){
   driverIdBeingDeleted = driverId;
-  const driver = Store.getDriver(driverId);
+  const driver = await ManagerApi.getDriver(driverId);
  
   if(driver.status === "Assigned"){
     deleteMessage.innerHTML = `<strong>${driver.name}</strong> is assigned to vehicle <strong>${driver.assignedVehicle}</strong> and cannot be removed. Unassign them first.`;
@@ -355,7 +355,7 @@ document.getElementById("cancelDeleteButton").addEventListener("click", function
   deleteModal.classList.remove("show");
 });
 confirmDeleteButton.addEventListener("click", function(){
-  const result = Store.deleteDriver(driverIdBeingDeleted);
+  const result = await ManagerApi.deleteDriver(driverIdBeingDeleted);
   deleteModal.classList.remove("show");
   if(result.ok){
     showToast("Driver removed.", true);

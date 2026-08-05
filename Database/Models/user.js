@@ -65,7 +65,7 @@ export class Manager extends StaffAccount{
     ApproveOrder(order){
         order.UpdateOrderStatus(OrderStatus.CONFIRMED);
     }
-    //cacnel order and shipment
+    //cancel order and shipment
     CancleOrder(order,shipment){
         order.UpdateOrderStatus(OrderStatus.CANCELLED);
         shipment.UpdateDriverStatus(OrderStatus.CANCELLED);

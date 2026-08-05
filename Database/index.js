@@ -72,12 +72,91 @@ function defaultData() {
       },
     ],
     orders: [],
+    managers: [
+      {
+        id: "OM-1001",
+        name: "Le Minh Anh",
+        role: "OrderManager",
+        username: "manager1",
+        password: "Manager@123",
+        failedAttempts: 0,
+        locked: false
+      },
+      {
+        id: "OM-1002",
+        name: "Tran Bao Ngoc",
+        role: "OrderManager",
+        username: "bngoc",
+        password: "Ngoc@2025",
+        failedAttempts: 0,
+        locked: false
+      }
+    ],
+    drivers: [
+      {
+        id: "DR-2001",
+        name: "Pham Van Hung",
+        phone: "0938 112 004",
+        licenseClass: "C1",
+        licenseNumber: "790123456789",
+        licenseExpiry: "2027-08-01",
+        branch: "Bien Hoa Branch",
+        status: "Assigned",
+        assignedVehicle: "51C-889.21"
+      },
+      {
+        id: "DR-2002",
+        name: "Nguyen Thi Lan",
+        phone: "0977 442 019",
+        licenseClass: "C",
+        licenseNumber: "790987654321",
+        licenseExpiry: "2026-01-15",
+        branch: "District 7 Branch",
+        status: "Available",
+        assignedVehicle: null
+      }
+    ],
+    vehicles: [
+      {
+        plate: "51C-889.21",
+        type: "Refrigerated Truck",
+        size: "Medium",
+        manufacturer: "Hino",
+        capacityTon: 5,
+        branch: "District 7 Branch",
+        status: "Assigned",
+        assignedDriver: "DR-2001"
+      },
+      {
+        plate: "60A-102.55",
+        type: "Cargo Van",
+        size: "Medium",
+        manufacturer: "Ford",
+        capacityTon: 1.5,
+        branch: "Bien Hoa Branch",
+        status: "Available",
+        assignedDriver: null
+      },
+      {
+        plate: "51D-334.09",
+        type: "Flatbed Truck",
+        size: "Medium",
+        manufacturer: "Isuzu",
+        capacityTon: 8,
+        branch: "Bien Hoa Branch",
+        status: "Maintenance",
+        assignedDriver: null
+      }
+    ],
   };
 }
 
 function ensureDefaults(data) {
   if (!Array.isArray(data.customers)) data.customers = [];
   if (!Array.isArray(data.orders)) data.orders = [];
+  if (!Array.isArray(data.managers)) data.managers = [];
+  if (!Array.isArray(data.drivers)) data.drivers = [];
+  if (!Array.isArray(data.vehicles)) data.vehicles = [];
 
   for (const customer of data.customers) {
     customer.preferences ??= {
@@ -425,6 +504,351 @@ async function handleCustomerApi(request, response, pathname) {
   sendJson(response, 404, { ok: false, error: "not-found" });
 }
 
+async function handleManagerApi(request, response, pathname) {
+  const payload =
+    ["POST", "PATCH"].includes(request.method)
+      ? await readJson(request)
+      : {};
+
+  const data = loadData();
+
+  if (request.method === "POST" && pathname === "/api/manager/login") {
+  const username = String(payload.username || "").trim().toLowerCase();
+  const password = String(payload.password || "");
+
+  const manager = data.managers.find(
+    s => s.username.toLowerCase() === username
+  );
+
+  if (!manager) {
+    sendJson(response, 401, { ok: false, error: "invalid" });
+    return;
+  }
+
+  if (manager.locked) {
+    sendJson(response, 423, { ok: false, error: "locked" });
+    return;
+  }
+
+  if (manager.password !== password) {
+    manager.failedAttempts++;
+
+    if (manager.failedAttempts >= 3) {
+      manager.locked = true;
+    }
+
+    saveData(data);
+
+    sendJson(response, manager.locked ? 423 : 401, {
+      ok: false,
+      error: manager.locked ? "locked" : "invalid",
+    });
+
+    return;
+  }
+
+  manager.failedAttempts = 0;
+  saveData(data);
+
+  const token = issueToken(manager.id);
+
+  sendJson(response, 200, {
+    ok: true,
+    token,
+    manager,
+  });
+
+  return;
+}
+
+if (request.method === "GET" && pathname === "/api/manager/drivers") {
+    sendJson(response, 200, {
+        ok: true,
+        drivers: data.drivers
+    });
+    return;
+}
+
+if (request.method === "POST" && pathname === "/api/manager/drivers") {
+
+    const driver = {
+        id: payload.id,
+        name: payload.name,
+        phone: payload.phone,
+        licenseClass: payload.licenseClass,
+        licenseNumber: payload.licenseNumber,
+        licenseExpiry: payload.licenseExpiry,
+        branch: payload.branch,
+        status: payload.status || "Available",
+        assignedVehicle: null
+    };
+
+    if (data.drivers.some(d => d.id === driver.id)) {
+        sendJson(response, 409, {
+            ok: false,
+            error: "Driver ID already exists"
+        });
+        return;
+    }
+
+    if (data.drivers.some(d => d.licenseNumber === driver.licenseNumber)) {
+        sendJson(response, 409, {
+            ok: false,
+            error: "License number already exists"
+        });
+        return;
+    }
+
+    data.drivers.push(driver);
+    saveData(data);
+
+    sendJson(response, 201, {
+        ok: true,
+        driver
+    });
+
+    return;
+}
+
+const driverMatch = pathname.match(/^\/api\/manager\/drivers\/([^/]+)$/);
+
+if (request.method === "PATCH" && driverMatch) {
+
+    const id = decodeURIComponent(driverMatch[1]);
+
+    const driver = data.drivers.find(d => d.id === id);
+
+    if (!driver) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Driver not found"
+        });
+        return;
+    }
+
+    Object.assign(driver, payload);
+
+    saveData(data);
+
+    sendJson(response, 200, {
+        ok: true,
+        driver
+    });
+
+    return;
+}
+
+if (request.method === "DELETE" && driverMatch) {
+
+    const id = decodeURIComponent(driverMatch[1]);
+
+    const index = data.drivers.findIndex(d => d.id === id);
+
+    if (index === -1) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Driver not found"
+        });
+        return;
+    }
+
+    if (data.drivers[index].status === "Assigned") {
+        sendJson(response, 400, {
+            ok: false,
+            error: "Cannot delete assigned driver"
+        });
+        return;
+    }
+
+    data.drivers.splice(index, 1);
+
+    saveData(data);
+
+    sendJson(response, 200, {
+        ok: true
+    });
+
+    return;
+}
+
+if (request.method === "GET" && pathname === "/api/manager/vehicles") {
+
+    sendJson(response, 200, {
+        ok: true,
+        vehicles: data.vehicles
+    });
+
+    return;
+}
+
+if (request.method === "POST" && pathname === "/api/manager/vehicles") {
+
+    const vehicle = {
+        plate: payload.plate,
+        type: payload.type,
+        size: payload.size,
+        manufacturer: payload.manufacturer,
+        capacityTon: payload.capacityTon,
+        branch: payload.branch,
+        status: payload.status || "Available",
+        assignedDriver: null
+    };
+
+    if (data.vehicles.some(v => v.plate === vehicle.plate)) {
+        sendJson(response, 409, {
+            ok: false,
+            error: "Vehicle already exists"
+        });
+        return;
+    }
+
+    data.vehicles.push(vehicle);
+
+    saveData(data);
+
+    sendJson(response, 201, {
+        ok: true,
+        vehicle
+    });
+
+    return;
+}
+
+const vehicleMatch = pathname.match(/^\/api\/manager\/vehicles\/([^/]+)$/);
+
+if (request.method === "PATCH" && vehicleMatch) {
+
+    const plate = decodeURIComponent(vehicleMatch[1]);
+
+    const vehicle = data.vehicles.find(v => v.plate === plate);
+
+    if (!vehicle) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Vehicle not found"
+        });
+        return;
+    }
+
+    Object.assign(vehicle, payload);
+
+    saveData(data);
+
+    sendJson(response, 200, {
+        ok: true,
+        vehicle
+    });
+
+    return;
+}
+
+if (request.method === "DELETE" && vehicleMatch) {
+
+    const plate = decodeURIComponent(vehicleMatch[1]);
+
+    const index = data.vehicles.findIndex(v => v.plate === plate);
+
+    if (index === -1) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Vehicle not found"
+        });
+        return;
+    }
+
+    if (data.vehicles[index].status === "Assigned") {
+        sendJson(response, 400, {
+            ok: false,
+            error: "Cannot delete assigned vehicle"
+        });
+        return;
+    }
+
+    data.vehicles.splice(index, 1);
+
+    saveData(data);
+
+    sendJson(response, 200, {
+        ok: true
+    });
+
+    return;
+}
+
+const assignMatch = pathname.match(/^\/api\/manager\/vehicles\/([^/]+)\/assign$/);
+
+if (request.method === "POST" && assignMatch) {
+
+    const plate = decodeURIComponent(assignMatch[1]);
+
+    const vehicle = data.vehicles.find(v => v.plate === plate);
+    const driver = data.drivers.find(d => d.id === payload.driverId);
+
+    if (!vehicle || !driver) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Vehicle or Driver not found"
+        });
+        return;
+    }
+
+    vehicle.assignedDriver = driver.id;
+    vehicle.status = "Assigned";
+
+    driver.assignedVehicle = vehicle.plate;
+    driver.status = "Assigned";
+
+    saveData(data);
+
+    sendJson(response, 200, {
+        ok: true,
+        vehicle,
+        driver
+    });
+
+    return;
+}
+
+const unassignMatch = pathname.match(/^\/api\/manager\/vehicles\/([^/]+)\/unassign$/);
+
+if (request.method === "POST" && unassignMatch) {
+
+    const plate = decodeURIComponent(unassignMatch[1]);
+
+    const vehicle = data.vehicles.find(v => v.plate === plate);
+
+    if (!vehicle) {
+        sendJson(response, 404, {
+            ok: false,
+            error: "Vehicle not found"
+        });
+        return;
+    }
+
+    const driver = data.drivers.find(
+        d => d.id === vehicle.assignedDriver
+    );
+
+    if (driver) {
+        driver.assignedVehicle = null;
+        driver.status = "Available";
+    }
+
+    vehicle.assignedDriver = null;
+    vehicle.status = "Available";
+
+    saveData(data);
+
+    sendJson(response, 200, {
+        ok: true,
+        vehicle
+    });
+
+    return;
+}
+
+}
+
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -474,10 +898,14 @@ function createServer() {
   return http.createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
-      if (url.pathname.startsWith("/api/")) {
-        await handleCustomerApi(request, response, url.pathname);
+      if (url.pathname.startsWith("/api/customer/")) {
+      await handleCustomerApi(request, response, url.pathname);
+
+      } else if (url.pathname.startsWith("/api/manager/")) {
+          await handleManagerApi(request, response, url.pathname);
+
       } else {
-        serveStatic(response, url.pathname, request.method);
+          serveStatic(response, url.pathname, request.method);
       }
     } catch (error) {
       if (!response.headersSent) {

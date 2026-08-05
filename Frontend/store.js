@@ -1,12 +1,5 @@
 /* =========================================================
    SmartFM — mock data store
-   ---------------------------------------------------------
-   There is no backend yet, so all data is kept in the
-   browser's localStorage. Every page loads this file first
-   and calls functions on the "Store" object below.
- 
-   When a real backend/API is ready, only this file needs to
-   change (replace each function's body with a fetch() call).
    ========================================================= */
  
 const STORAGE_KEY = "smartfm_data";
@@ -37,7 +30,7 @@ const VEHICLE_CONFIGURATIONS = [
 //REMINDER: Store use local storage after the the seed data is loaded. TO change seed data you need to clear local storage in browser as well
 function getDefaultData(){
   return {
-    staff: [
+    managers: [
       {
         id: "OM-1001",
         name: "Le Minh Anh",
@@ -138,7 +131,7 @@ function getDefaultData(){
 function normalizeData(data){
   if(!data.orders) data.orders = [];
   if(!data.customers) data.customers = [];
-  if(!data.staff) data.staff = [];
+  if(!data.managers) data.managers = [];
   if(!data.drivers) data.drivers = [];
   if(!data.vehicles) data.vehicles = [];
   data.drivers.forEach(function(driver){
@@ -185,14 +178,14 @@ const Store = {
  
   /* ================= LOGIN / SESSION ================= */
  
-  // Checks a username + password against the staff list.
+  // Checks a username + password against the managers list.
   // Returns one of:
   //   { ok:true, user }
   //   { ok:false, reason:"invalid", attemptsLeft }
   //   { ok:false, reason:"locked" }
   login(username, password){
     const data = loadData();
-    const user = data.staff.find(
+    const user = data.managers.find(
       s => s.username.toLowerCase() === username.toLowerCase()
     );
  
@@ -236,7 +229,7 @@ const Store = {
 
     return data.customers.some(c =>
       c.username.toLowerCase() === normalized && c.id !== ignoreId
-    ) || data.staff.some(s =>
+    ) || data.managers.some(s =>
       s.username.toLowerCase() === normalized
     );
   },
@@ -504,7 +497,7 @@ const Store = {
 
     const usernameTaken = data.customers.some(
       c => c.username.toLowerCase() === username.toLowerCase()
-    ) || data.staff.some(
+    ) || data.managers.some(
       s => s.username.toLowerCase() === username.toLowerCase()
     );
 
